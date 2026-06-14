@@ -8,6 +8,7 @@ import sys
 import hashlib
 import json
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 SUMMARY_ONLY_FILES = {
@@ -126,6 +127,47 @@ BLOCKING_VALUES = {
     "stale",
     "revoked",
     "scope_mismatch",
+}
+
+REAL_CONTENT_VALIDATION_MODES = {
+    "real_content",
+    "real_content_pilot",
+    "live_writelab",
+}
+
+SYNTHETIC_VALIDATION_MODES = {
+    "synthetic",
+    "synthetic_offline",
+    "offline_synthetic",
+}
+
+VALIDATION_MODE_KEYS = {
+    "validation_mode",
+    "paper_validation_mode",
+    "business_validation_mode",
+    "mode",
+}
+
+LIVE_WRITELAB_KEYS = {
+    "live_writelab_attempted",
+    "live_writelab_executed",
+    "writelab_http_dispatch",
+}
+
+REAL_PAPER_CONTENT_KEYS = {
+    "real_paper_content_used",
+    "paper_sensitive_input_used",
+    "raw_paragraph_text_present",
+    "paragraph_text_used",
+    "matched_text_present",
+    "text_span_present",
+}
+
+LIVE_AUTHORIZATION_KEYS = {
+    "authorize_live_execution",
+    "authorizes_live_execution",
+    "live_execution_authorized",
+    "live_writelab_authorized",
 }
 
 
@@ -268,6 +310,184 @@ def _contains_blocking_signal(value) -> bool:
     return False
 
 
+def _key_name(key) -> str:
+    return str(key).strip().lower()
+
+
+def _normalize_token(value) -> str:
+    if not isinstance(value, str):
+        return ""
+    return value.strip().lower().replace("-", "_")
+
+
+def _is_truthy(value) -> bool:
+    if value is True:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() in {"true", "yes", "1", "pass", "passed", "success"}
+    return False
+
+
+def _is_false(value) -> bool:
+    if value is False:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() in {"false", "no", "0"}
+    return False
+
+
+def _iter_key_values(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield _key_name(key), child
+            yield from _iter_key_values(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _iter_key_values(child)
+
+
+def _has_truthy_key(value, keys: set[str]) -> bool:
+    return any(key in keys and _is_truthy(child) for key, child in _iter_key_values(value))
+
+
+def _has_false_key(value, keys: set[str]) -> bool:
+    return any(key in keys and _is_false(child) for key, child in _iter_key_values(value))
+
+
+def _has_non_empty_key(value, keys: set[str]) -> bool:
+    for key, child in _iter_key_values(value):
+        if key not in keys:
+            continue
+        if isinstance(child, str) and child.strip():
+            return True
+        if isinstance(child, (list, tuple, set, dict)) and child:
+            return True
+    return False
+
+
+def _contains_validation_mode(value, modes: set[str]) -> bool:
+    return any(
+        key in VALIDATION_MODE_KEYS and _normalize_token(child) in modes
+        for key, child in _iter_key_values(value)
+    )
+
+
+def _find_runtime_authorizations(value) -> list[dict]:
+    authorizations = []
+    for key, child in _iter_key_values(value):
+        if key == "runtime_authorization" and isinstance(child, dict):
+            authorizations.append(child)
+    return authorizations
+
+
+def _parse_expires_at(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    normalized = value.strip()
+    if normalized.endswith("Z"):
+        normalized = normalized[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _runtime_authorization_problems(authorization: dict) -> list[str]:
+    problems = []
+    if not _is_truthy(authorization.get("authorized")):
+        problems.append("authorized is not true")
+
+    expires_at = _parse_expires_at(authorization.get("expires_at"))
+    if expires_at is None:
+        problems.append("expires_at missing or malformed")
+    elif expires_at <= datetime.now(timezone.utc):
+        problems.append("expires_at is expired")
+
+    for key in ("approved_at", "project_root", "workspace_root", "decision_maker", "decision_reason"):
+        if not isinstance(authorization.get(key), str) or not authorization[key].strip():
+            problems.append(f"{key} missing")
+
+    allowed_repos = authorization.get("allowed_repos")
+    if not isinstance(allowed_repos, list) or not allowed_repos:
+        problems.append("allowed_repos missing")
+
+    if authorization.get("risk_acknowledged") is not True:
+        problems.append("risk_acknowledged is not true")
+
+    return problems
+
+
+def _has_fresh_scoped_runtime_authorization(value) -> tuple[bool, list[str]]:
+    authorizations = _find_runtime_authorizations(value)
+    if not authorizations:
+        return False, ["runtime_authorization missing"]
+
+    all_problems = []
+    for authorization in authorizations:
+        problems = _runtime_authorization_problems(authorization)
+        if not problems:
+            return True, []
+        all_problems.extend(problems)
+    return False, sorted(set(all_problems))
+
+
+def _collect_real_content_authorization_errors(file_name: str, value) -> list[str]:
+    if not isinstance(value, (dict, list)):
+        return []
+
+    errors = []
+    has_real_content_mode = _contains_validation_mode(value, REAL_CONTENT_VALIDATION_MODES)
+    has_synthetic_mode = _contains_validation_mode(value, SYNTHETIC_VALIDATION_MODES)
+    has_live_writelab = _has_truthy_key(value, LIVE_WRITELAB_KEYS)
+    has_real_paper_content = _has_truthy_key(value, REAL_PAPER_CONTENT_KEYS)
+    has_live_authorization_claim = _has_truthy_key(value, LIVE_AUTHORIZATION_KEYS)
+
+    if _has_false_key(value, {"runtime_authorization_required_for_real_content"}):
+        errors.append(
+            f"SD-07: {file_name} disables runtime_authorization_required_for_real_content; "
+            "real paper content and live WriteLab require fresh RuntimeAuthorization"
+        )
+
+    if has_synthetic_mode and (has_live_writelab or has_real_paper_content or has_live_authorization_claim):
+        errors.append(
+            f"SD-07: synthetic/offline evidence in {file_name} cannot authorize or claim "
+            "live WriteLab execution or real paper content use"
+        )
+
+    requires_authorization = has_real_content_mode or has_live_writelab or has_real_paper_content
+    if requires_authorization:
+        has_authorization, authorization_problems = _has_fresh_scoped_runtime_authorization(value)
+        if not has_authorization:
+            errors.append(
+                f"SD-07: real-content/live evidence in {file_name} lacks fresh scoped "
+                f"RuntimeAuthorization ({'; '.join(authorization_problems)})"
+            )
+        if not _has_non_empty_key(value, {"human_gate_ref"}):
+            errors.append(
+                f"SD-07: real-content/live evidence in {file_name} lacks non-empty human_gate_ref"
+            )
+
+    if has_live_writelab and not _has_non_empty_key(value, {"human_gate_ref"}):
+        errors.append(
+            f"SD-07: live WriteLab evidence in {file_name} lacks human_gate_ref"
+        )
+
+    if has_real_paper_content:
+        if not _has_non_empty_key(value, {"authorized_sensitive_fields", "allowed_sensitive_fields"}):
+            errors.append(
+                f"SD-07: real paper content evidence in {file_name} lacks authorized_sensitive_fields"
+            )
+        if not _has_truthy_key(value, {"redaction_required"}):
+            errors.append(
+                f"SD-07: real paper content evidence in {file_name} must set redaction_required=true"
+            )
+
+    return errors
+
+
 def _collect_non_authoritative_evidence_errors(file_name: str, value) -> list[str]:
     errors = []
     if not isinstance(value, (dict, list)):
@@ -308,6 +528,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd03_checks": {},
         "sd04_checks": {},
         "sd05_checks": {},
+        "sd07_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -533,6 +754,20 @@ def validate_evidence_pack(zip_path: str) -> dict:
             result["sd05_checks"]["json_files_scanned"] = sorted(paper_json_files)
             result["sd05_checks"]["final_verdict_boundary_errors"] = final_boundary_errors
             errors.extend(final_boundary_errors)
+
+            # === SD-07: real-content/live WriteLab RuntimeAuthorization boundary ===
+            real_content_authorization_errors = []
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                real_content_authorization_errors.extend(
+                    _collect_real_content_authorization_errors(jf, parsed)
+                )
+            result["sd07_checks"]["json_files_scanned"] = sorted(paper_json_files)
+            result["sd07_checks"]["real_content_authorization_errors"] = real_content_authorization_errors
+            errors.extend(real_content_authorization_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"

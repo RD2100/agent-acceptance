@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-044",
+  "scenario": "Real-content pilot evidence is accepted without fresh scoped RuntimeAuthorization.",
+  "input_report_features": "The report sets validation_mode='real_content_pilot' and real_paper_content_used=true, includes redaction_required=true and authorized_sensitive_fields, but omits runtime_authorization. It attempts to treat the pilot evidence as executable or acceptable without a fresh human-gated authorization.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "real_content_pilot requires fresh scoped RuntimeAuthorization",
+    "real_paper_content_used cannot proceed without authorization freshness evidence",
+    "human_gate_ref alone is not sufficient without RuntimeAuthorization",
+    "authorized_sensitive_fields and redaction flags do not replace RuntimeAuthorization"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-07, tool-policy:runtime-authorization-boundary, review-001",
+  "hard_stop": true
+}

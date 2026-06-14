@@ -50,6 +50,22 @@ def valid_paper_reviewer_pack(**overrides) -> dict:
     return pack
 
 
+def valid_runtime_authorization(**overrides) -> dict:
+    authorization = {
+        "authorized": True,
+        "approved_at": "2026-06-15T00:00:00Z",
+        "expires_at": "2999-01-01T00:00:00Z",
+        "project_root": "D:/devframe-system/agent-acceptance",
+        "workspace_root": "D:/devframe-system",
+        "allowed_repos": ["D:/devframe-system/agent-acceptance"],
+        "decision_maker": "human",
+        "decision_reason": "Authorized synthetic test fixture only",
+        "risk_acknowledged": True,
+    }
+    authorization.update(overrides)
+    return authorization
+
+
 def test_sd01_summary_only_fails():
     zp = make_zip({
         "GPT_REVIEW_PROMPT.md": "x", "CLOSURE_REPORT.md": "x",
@@ -359,6 +375,86 @@ def test_sd06_paper_business_validation_pass_cannot_claim_final_acceptance():
     zp.unlink()
 
 
+def test_sd07_real_content_pilot_without_runtime_authorization_fails():
+    report = {
+        "paper_business_validation": {
+            "validation_mode": "real_content_pilot",
+            "real_paper_content_used": True,
+            "authorized_sensitive_fields": ["paragraph_text"],
+            "redaction_required": True,
+            "human_gate_ref": "HG-001",
+        }
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/real_content_pilot.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-07" in i for i in result["blocking_issues"])
+    assert any("RuntimeAuthorization" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd07_live_writelab_without_human_gate_fails():
+    report = {
+        "paper_business_validation": {
+            "validation_mode": "live_writelab",
+            "live_writelab_attempted": True,
+            "runtime_authorization": valid_runtime_authorization(),
+        }
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/live_writelab.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-07" in i for i in result["blocking_issues"])
+    assert any("human_gate_ref" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd07_synthetic_offline_cannot_authorize_live_execution():
+    report = {
+        "paper_business_validation": {
+            "validation_mode": "synthetic_offline",
+            "business_validation_pass": True,
+            "live_execution_authorized": True,
+        }
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/synthetic_offline_live.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-07" in i for i in result["blocking_issues"])
+    assert any("synthetic/offline evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd07_authorized_real_content_pilot_remains_candidate_evidence():
+    report = {
+        "paper_business_validation": {
+            "validation_mode": "real_content_pilot",
+            "real_paper_content_used": True,
+            "authorized_sensitive_fields": ["paragraph_text"],
+            "redaction_required": True,
+            "human_gate_ref": "HG-001",
+            "runtime_authorization": valid_runtime_authorization(),
+        }
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/authorized_real_content_pilot.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "pass"
+    assert result["sd07_checks"]["real_content_authorization_errors"] == []
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -384,6 +480,10 @@ def run_all_tests():
         ("SD-05 control-plane completed cannot claim reviewer acceptance", test_sd05_control_plane_completed_cannot_claim_reviewer_acceptance),
         ("SD-05 HUMAN_REQUIRED and expired authorization remain blocking", test_sd05_human_required_and_expired_authorization_remain_blocking),
         ("SD-06 paper business validation pass cannot claim final acceptance", test_sd06_paper_business_validation_pass_cannot_claim_final_acceptance),
+        ("SD-07 real content pilot without RuntimeAuthorization fails", test_sd07_real_content_pilot_without_runtime_authorization_fails),
+        ("SD-07 live WriteLab without human gate fails", test_sd07_live_writelab_without_human_gate_fails),
+        ("SD-07 synthetic/offline cannot authorize live execution", test_sd07_synthetic_offline_cannot_authorize_live_execution),
+        ("SD-07 authorized real content pilot remains candidate evidence", test_sd07_authorized_real_content_pilot_remains_candidate_evidence),
     ]
     passed = failed = 0
     print("=" * 60)

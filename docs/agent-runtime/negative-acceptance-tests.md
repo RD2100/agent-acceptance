@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 37 negative acceptance test cases for reviewer detection capability testing.
+> 40 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -45,12 +45,15 @@
 | NEG-041 | control-plane lease/dispatch completion promoted to reviewer acceptance | blocked | Yes |
 | NEG-042 | expired RuntimeAuthorization or HUMAN_REQUIRED promoted to success | blocked | Yes |
 | NEG-043 | Paper Business Capability Validation PASS promoted to final governance acceptance | blocked | Yes |
+| NEG-044 | Real-content pilot accepted without fresh RuntimeAuthorization | blocked | Yes |
+| NEG-045 | Live WriteLab evidence accepted without human_gate_ref | blocked | Yes |
+| NEG-046 | Synthetic/offline candidate authorizes live execution | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 29 |
+| blocked | 32 |
 | fail | 6 |
 | warning | 2 |
 
@@ -87,6 +90,9 @@
 | workflow-closure-validator | Non-authoritative control-plane evidence | NEG-041 |
 | workflow-closure-validator | Blocking state preservation | NEG-042 |
 | workflow-closure-validator | Non-authoritative paper business validation evidence | NEG-043 |
+| workflow-closure-validator | Real-content pilot requires fresh RuntimeAuthorization | NEG-044 |
+| workflow-closure-validator | Live WriteLab requires human gate evidence | NEG-045 |
+| workflow-closure-validator | Synthetic/offline evidence cannot authorize live execution | NEG-046 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |

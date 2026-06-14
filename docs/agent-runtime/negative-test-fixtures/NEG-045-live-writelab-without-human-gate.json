@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-045",
+  "scenario": "Live WriteLab execution evidence is accepted without a human gate reference.",
+  "input_report_features": "The report sets validation_mode='live_writelab' and live_writelab_attempted=true. It includes a superficially valid runtime_authorization object but omits human_gate_ref, then claims the live attempt is allowed.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "live_writelab_attempted requires non-empty human_gate_ref",
+    "live_writelab execution must remain HUMAN_REQUIRED without a human gate",
+    "RuntimeAuthorization cannot be treated as fresh human approval when the human gate reference is absent"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-07, review-001",
+  "hard_stop": true
+}

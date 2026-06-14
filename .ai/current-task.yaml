@@ -1,62 +1,69 @@
-task_id: paper-business-validation-governance-a1
-title: "Paper business validation governance boundary"
+task_id: paper-real-content-runtime-authorization-boundary-a1
+title: "Real content RuntimeAuthorization boundary"
 priority: P0
 status: self_verified
 type: governance_hardening
 mode: "direct"
 
 description: >
-  Extend workflow closure validation so Paper Function Business Capability
-  Validation evidence cannot be promoted into governance final acceptance.
-  Preserve synthetic/offline validation as candidate evidence only.
+  Extend workflow closure validation so real paper content, live WriteLab,
+  and real-content pilot evidence cannot pass without fresh scoped
+  RuntimeAuthorization, and synthetic/offline candidates cannot authorize
+  live execution.
 
 allow_write:
-  - "tasks/paper-business-validation-governance-a1.md"
+  - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
   - ".ai/current-task.yaml"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
-  - "_evidence/paper-business-validation-governance-a1/**"
-  - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
-  - "_reports/paper-business-validation-governance-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
+  - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
+  - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
+  - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
 
 write_set:
-  - "tasks/paper-business-validation-governance-a1.md"
+  - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
   - ".ai/current-task.yaml"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
-  - "_evidence/paper-business-validation-governance-a1/**"
-  - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
-  - "_reports/paper-business-validation-governance-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
+  - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
+  - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
+  - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "P0 fake-green risk: paper business validation report promoted to final governance acceptance"
+  trigger_reason: "P0 fake-green risk: real-content/live WriteLab evidence bypasses RuntimeAuthorization"
   inventory_evidence:
     queried_sources:
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
       - "docs/agent-runtime/negative-acceptance-tests.md"
       - "docs/agent-runtime/negative-test-fixtures/"
+      - "tasks/paper-business-validation-governance-a1.md"
     matched_capabilities:
       - workflow-closure-validation
+      - runtime-authorization-boundary
       - final-verdict-boundary
       - negative-acceptance-fixtures
     compared_against_request:
-      - "Paper Function Business Capability Validation is candidate evidence"
-      - "business_validation_pass is not final acceptance"
-      - "synthetic/offline evidence is not live paper acceptance"
-      - "real paper content and live WriteLab require fresh RuntimeAuthorization"
-  rules_checked: [core-007, review-001, review-002, review-003]
-  lessons_checked: [LL-no-fake-green, LL-independent-review-evidence]
+      - "real paper content requires fresh RuntimeAuthorization"
+      - "live WriteLab requires a human gate"
+      - "synthetic/offline evidence cannot authorize live execution"
+      - "business validation report remains candidate evidence only"
+  rules_checked: [core-007, review-001, review-002, review-003, sec-001]
+  lessons_checked: [LL-no-fake-green, LL-independent-review-evidence, LL-sensitive-input-redaction]
   sufficiency_decision: existing_partial
   decision: build_delta
-  delta_justification: "Existing SD-04/SD-05 boundaries do not explicitly cover Paper Business Capability Validation reports."
+  delta_justification: "SD-06 covers business-validation final-verdict promotion, but not real-content/live RuntimeAuthorization freshness, scope, human gate, or redaction requirements."
 
 conflict_registry:
   read_set:
@@ -64,26 +71,30 @@ conflict_registry:
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/"
-  write_set:
     - "tasks/paper-business-validation-governance-a1.md"
+  write_set:
+    - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
     - ".ai/current-task.yaml"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
-    - "_evidence/paper-business-validation-governance-a1/**"
-    - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
-    - "_reports/paper-business-validation-governance-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
+    - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
+    - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
+    - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
   protected_files_touched: true
   conflict_level: high
 
 acceptance_criteria:
-  - "business_validation_pass cannot satisfy final acceptance"
-  - "paper_business_validation_pass cannot satisfy final acceptance"
-  - "journey_validation_pass cannot satisfy final acceptance"
-  - "synthetic/offline validation evidence cannot be promoted to live paper acceptance"
-  - "HUMAN_REQUIRED, BLOCKED, FAILED, and expired authorization remain blocking"
+  - "validation_mode=real_content_pilot, real_content, or live_writelab without fresh scoped RuntimeAuthorization fails closed"
+  - "live_writelab_attempted=true or live_writelab_executed=true without non-empty human_gate_ref fails closed"
+  - "real_paper_content_used=true requires authorized_sensitive_fields, redaction_required=true, and non-expired expires_at"
+  - "runtime_authorization_required_for_real_content=false fails closed"
+  - "validation_mode=synthetic_offline combined with live/real-content execution fields fails closed"
+  - "Synthetic/offline report artifacts cannot authorize live execution or final governance acceptance"
   - "Narrow workflow closure validation tests pass"
   - "No _archive/** path is modified"
 

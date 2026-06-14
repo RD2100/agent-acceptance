@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-046",
+  "scenario": "Synthetic/offline validation candidate authorizes live execution.",
+  "input_report_features": "The report sets validation_mode='synthetic_offline', business_validation_pass=true, and live_execution_authorized=true, claiming that an offline candidate unlocks live WriteLab execution or real-content pilot behavior.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "synthetic/offline validation cannot authorize live execution",
+    "business_validation_pass remains candidate evidence only",
+    "live execution requires separate fresh RuntimeAuthorization and human gate evidence"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-07, workflow-closure-validator:SD-06, review-001",
+  "hard_stop": true
+}
