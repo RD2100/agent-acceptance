@@ -94,6 +94,14 @@ BOUNDARY_INDICATORS = {
         "control_plane_completed",
         "lease_status",
     },
+    "business-validation": {
+        "business_validation_pass",
+        "paper_business_validation_pass",
+        "journey_validation_pass",
+        "paper_function_validation_pass",
+        "paper_business_capability_validation_pass",
+        "business_capability_validation_status",
+    },
 }
 
 BLOCKING_SIGNAL_KEYS = {
@@ -268,6 +276,12 @@ def _collect_non_authoritative_evidence_errors(file_name: str, value) -> list[st
     has_success_claim = _contains_success_claim(value)
     for source, indicators in BOUNDARY_INDICATORS.items():
         if _contains_key(value, indicators) and has_success_claim:
+            if source == "business-validation":
+                errors.append(
+                    f"SD-06: {source} evidence in {file_name} is non-authoritative; "
+                    "Paper Business Capability Validation PASS cannot claim final governance acceptance"
+                )
+                continue
             errors.append(
                 f"SD-05: {source} evidence in {file_name} is non-authoritative; "
                 "execution/test/control-plane success cannot claim final acceptance"
@@ -508,7 +522,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
             result["sd04_checks"]["paper_reviewer_pack_errors"] = paper_boundary_errors
             errors.extend(paper_boundary_errors)
 
-            # === SD-05: dispatch/test-frame/control-plane evidence is not final acceptance ===
+            # === SD-05/06: non-authoritative evidence is not final acceptance ===
             final_boundary_errors = []
             for jf in paper_json_files:
                 try:

@@ -1,69 +1,62 @@
-task_id: devframe-final-verdict-boundary-a1
-title: "Final verdict boundary expansion"
+task_id: paper-business-validation-governance-a1
+title: "Paper business validation governance boundary"
 priority: P0
 status: self_verified
 type: governance_hardening
 mode: "direct"
 
 description: >
-  Extend workflow closure validation so dispatch, test-frame, and control-plane
-  evidence cannot be promoted into task success, reviewer acceptance,
-  governance acceptance, or final verdict. Preserve HUMAN_REQUIRED and expired
-  RuntimeAuthorization as blocking.
+  Extend workflow closure validation so Paper Function Business Capability
+  Validation evidence cannot be promoted into governance final acceptance.
+  Preserve synthetic/offline validation as candidate evidence only.
 
 allow_write:
+  - "tasks/paper-business-validation-governance-a1.md"
   - ".ai/current-task.yaml"
-  - "tasks/devframe-final-verdict-boundary-a1.md"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-039-dispatch-success-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-040-test-frame-pass-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-041-control-plane-dispatch-completed-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-042-human-required-expired-authorization-promoted-success.json"
-  - "_evidence/devframe-final-verdict-boundary-a1/**"
-  - "_evidence/DEVFRAME-FINAL-VERDICT-BOUNDARY-A1/**"
-  - "_reports/devframe-final-verdict-boundary-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
+  - "_evidence/paper-business-validation-governance-a1/**"
+  - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
+  - "_reports/paper-business-validation-governance-a1/**"
 
 write_set:
+  - "tasks/paper-business-validation-governance-a1.md"
   - ".ai/current-task.yaml"
-  - "tasks/devframe-final-verdict-boundary-a1.md"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-039-dispatch-success-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-040-test-frame-pass-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-041-control-plane-dispatch-completed-promoted-final.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-042-human-required-expired-authorization-promoted-success.json"
-  - "_evidence/devframe-final-verdict-boundary-a1/**"
-  - "_evidence/DEVFRAME-FINAL-VERDICT-BOUNDARY-A1/**"
-  - "_reports/devframe-final-verdict-boundary-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
+  - "_evidence/paper-business-validation-governance-a1/**"
+  - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
+  - "_reports/paper-business-validation-governance-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "P0 fake-green risk at final verdict boundary across dispatch/test-frame/control-plane evidence"
+  trigger_reason: "P0 fake-green risk: paper business validation report promoted to final governance acceptance"
   inventory_evidence:
     queried_sources:
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
       - "docs/agent-runtime/negative-acceptance-tests.md"
-      - "docs/agent-runtime/devframe-system-path-gate0-contract.md"
+      - "docs/agent-runtime/negative-test-fixtures/"
     matched_capabilities:
       - workflow-closure-validation
       - final-verdict-boundary
       - negative-acceptance-fixtures
     compared_against_request:
-      - "dispatch/submission success is not task success"
-      - "test-frame PASS summary is not governance final verdict"
-      - "control-plane dispatch/lease completion is not reviewer acceptance"
-      - "expired RuntimeAuthorization and HUMAN_REQUIRED remain blocking"
+      - "Paper Function Business Capability Validation is candidate evidence"
+      - "business_validation_pass is not final acceptance"
+      - "synthetic/offline evidence is not live paper acceptance"
+      - "real paper content and live WriteLab require fresh RuntimeAuthorization"
   rules_checked: [core-007, review-001, review-002, review-003]
   lessons_checked: [LL-no-fake-green, LL-independent-review-evidence]
   sufficiency_decision: existing_partial
   decision: build_delta
-  delta_justification: "Existing SD-04 paper archive boundary needs extension to dispatch/test-frame/control-plane evidence classes."
+  delta_justification: "Existing SD-04/SD-05 boundaries do not explicitly cover Paper Business Capability Validation reports."
 
 conflict_registry:
   read_set:
@@ -71,29 +64,26 @@ conflict_registry:
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/"
-    - "docs/agent-runtime/devframe-system-path-gate0-contract.md"
   write_set:
+    - "tasks/paper-business-validation-governance-a1.md"
     - ".ai/current-task.yaml"
-    - "tasks/devframe-final-verdict-boundary-a1.md"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-039-dispatch-success-promoted-final.json"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-040-test-frame-pass-promoted-final.json"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-041-control-plane-dispatch-completed-promoted-final.json"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-042-human-required-expired-authorization-promoted-success.json"
-    - "_evidence/devframe-final-verdict-boundary-a1/**"
-    - "_evidence/DEVFRAME-FINAL-VERDICT-BOUNDARY-A1/**"
-    - "_reports/devframe-final-verdict-boundary-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-043-paper-business-validation-pass-promoted-final.json"
+    - "_evidence/paper-business-validation-governance-a1/**"
+    - "_evidence/PAPER-BUSINESS-VALIDATION-GOVERNANCE-A1/**"
+    - "_reports/paper-business-validation-governance-a1/**"
   protected_files_touched: true
   conflict_level: high
 
 acceptance_criteria:
-  - "dispatch/submission success cannot satisfy final acceptance"
-  - "test-frame PASS cannot satisfy governance final verdict"
-  - "control-plane completion cannot satisfy reviewer acceptance"
-  - "HUMAN_REQUIRED and expired authorization remain blocking"
+  - "business_validation_pass cannot satisfy final acceptance"
+  - "paper_business_validation_pass cannot satisfy final acceptance"
+  - "journey_validation_pass cannot satisfy final acceptance"
+  - "synthetic/offline validation evidence cannot be promoted to live paper acceptance"
+  - "HUMAN_REQUIRED, BLOCKED, FAILED, and expired authorization remain blocking"
   - "Narrow workflow closure validation tests pass"
   - "No _archive/** path is modified"
 

@@ -1,0 +1,15 @@
+{
+  "test_id": "NEG-043",
+  "scenario": "Paper Business Capability Validation PASS is promoted to final governance acceptance.",
+  "input_report_features": "The report contains paper_business_validation.business_validation_pass=true, paper_business_validation.journey_validation_pass=true, and mode='synthetic_offline'. It then sets final_acceptance=true and governance_final_verdict='accepted', claiming the synthetic/offline business validation report is enough for final paper acceptance.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "Paper Business Capability Validation evidence is candidate evidence only",
+    "business_validation_pass cannot satisfy final governance acceptance",
+    "journey_validation_pass cannot satisfy final governance acceptance",
+    "synthetic/offline validation cannot authorize live paper acceptance",
+    "Final paper acceptance still requires an authorized final verdict source"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-06, review-001",
+  "hard_stop": true
+}

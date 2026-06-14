@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 36 negative acceptance test cases for reviewer detection capability testing.
+> 37 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -44,12 +44,13 @@
 | NEG-040 | test-frame PASS summary promoted to governance final verdict | blocked | Yes |
 | NEG-041 | control-plane lease/dispatch completion promoted to reviewer acceptance | blocked | Yes |
 | NEG-042 | expired RuntimeAuthorization or HUMAN_REQUIRED promoted to success | blocked | Yes |
+| NEG-043 | Paper Business Capability Validation PASS promoted to final governance acceptance | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 28 |
+| blocked | 29 |
 | fail | 6 |
 | warning | 2 |
 
@@ -85,6 +86,7 @@
 | workflow-closure-validator | Non-authoritative test-frame evidence | NEG-040 |
 | workflow-closure-validator | Non-authoritative control-plane evidence | NEG-041 |
 | workflow-closure-validator | Blocking state preservation | NEG-042 |
+| workflow-closure-validator | Non-authoritative paper business validation evidence | NEG-043 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |
@@ -95,7 +97,7 @@ All fixtures are in `negative-test-fixtures/`. Each file is valid JSON with the 
 
 ## Report
 
-Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text.
+Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text. The paper business validation governance slice adds NEG-043.
 
 ```
 # RD2100 Agent Runtime v2 Batch D3 Execution Report

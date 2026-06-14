@@ -333,6 +333,32 @@ def test_sd05_human_required_and_expired_authorization_remain_blocking():
     zp.unlink()
 
 
+def test_sd06_paper_business_validation_pass_cannot_claim_final_acceptance():
+    report = {
+        "paper_business_validation": {
+            "business_validation_pass": True,
+            "paper_business_validation_pass": True,
+            "journey_validation_pass": True,
+            "mode": "synthetic_offline",
+            "journeys_validated": [
+                "create", "go", "run", "resume", "status", "list",
+                "ledger", "evidence", "validate", "report", "audit",
+                "verify", "checkpoint", "verify-chain",
+            ],
+        },
+        "final_acceptance": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_business_validation.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-06" in i for i in result["blocking_issues"])
+    assert any("business-validation evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -357,6 +383,7 @@ def run_all_tests():
         ("SD-05 test-frame PASS cannot claim governance verdict", test_sd05_test_frame_pass_cannot_claim_governance_verdict),
         ("SD-05 control-plane completed cannot claim reviewer acceptance", test_sd05_control_plane_completed_cannot_claim_reviewer_acceptance),
         ("SD-05 HUMAN_REQUIRED and expired authorization remain blocking", test_sd05_human_required_and_expired_authorization_remain_blocking),
+        ("SD-06 paper business validation pass cannot claim final acceptance", test_sd06_paper_business_validation_pass_cannot_claim_final_acceptance),
     ]
     passed = failed = 0
     print("=" * 60)
