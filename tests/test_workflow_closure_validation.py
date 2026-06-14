@@ -4,6 +4,7 @@ import sys
 import zipfile
 import tempfile
 import hashlib
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +19,35 @@ def make_zip(files: dict) -> Path:
         for name, content in files.items():
             zf.writestr(name, content)
     return tmp
+
+
+def add_manifest(files: dict) -> dict:
+    rows = ["| path | role | sha256 |", "|---|---|---|"]
+    for name, content in files.items():
+        payload = content.encode("utf-8") if isinstance(content, str) else content
+        rows.append(f"| {name} | artifact | {hashlib.sha256(payload).hexdigest()} |")
+    rows.append("| PACK_MANIFEST.md | manifest | self |")
+    with_manifest = dict(files)
+    with_manifest["PACK_MANIFEST.md"] = "\n".join(rows) + "\n"
+    return with_manifest
+
+
+def valid_paper_reviewer_pack(**overrides) -> dict:
+    pack = {
+        "pack_version": "1.0",
+        "profile": "paper_redacted_reviewer_pack",
+        "summary_is_non_authoritative": True,
+        "cannot_claim_final_success": True,
+        "reviewer_pack_is_final_verdict": False,
+        "workflow_report_is_final_verdict": False,
+        "test_summary_is_final_acceptance": False,
+        "zip_validation_is_final_acceptance": False,
+        "final_verdict_source": "agent_acceptance_final_verdict",
+        "workflow_final_acceptance_source": "acceptance.status",
+        "workflow_final_acceptance": False,
+    }
+    pack.update(overrides)
+    return pack
 
 
 def test_sd01_summary_only_fails():
@@ -165,6 +195,68 @@ def test_manifest_zip_mismatch_fails():
     zp.unlink()
 
 
+def test_sd04_valid_paper_reviewer_pack_is_non_authoritative_and_passes():
+    report = {
+        "acceptance": {"status": "needs_more_evidence"},
+        "reviewer_pack": valid_paper_reviewer_pack(),
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_report.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "pass"
+    assert result["sd04_checks"]["paper_reviewer_pack_errors"] == []
+    zp.unlink()
+
+
+def test_sd04_reviewer_pack_cannot_claim_final_verdict():
+    report = {
+        "acceptance": {"status": "accepted"},
+        "reviewer_pack": valid_paper_reviewer_pack(reviewer_pack_is_final_verdict=True),
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_report.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("reviewer_pack_is_final_verdict" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd04_reviewer_pack_cannot_promote_needs_more_evidence():
+    report = {
+        "acceptance": {"status": "needs_more_evidence"},
+        "reviewer_pack": valid_paper_reviewer_pack(workflow_final_acceptance=True),
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_report.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("needs_more_evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd04_root_reviewer_pack_json_is_checked():
+    pack = valid_paper_reviewer_pack(
+        workflow_report_is_final_verdict=True,
+        workflow_final_acceptance=True,
+        acceptance_status="needs_more_evidence",
+    )
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/reviewer_pack.json": json.dumps(pack),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("workflow_report_is_final_verdict" in i for i in result["blocking_issues"])
+    assert any("needs_more_evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -181,6 +273,10 @@ def run_all_tests():
         ("SD-02 GPT review wrong reviewer fails", test_sd02_gpt_review_wrong_reviewer_fails),
         ("SD-02 empty ledger fails", test_sd02_empty_ledger_fails),
         ("manifest ZIP mismatch fails", test_manifest_zip_mismatch_fails),
+        ("SD-04 valid paper reviewer pack passes", test_sd04_valid_paper_reviewer_pack_is_non_authoritative_and_passes),
+        ("SD-04 reviewer pack final verdict fails", test_sd04_reviewer_pack_cannot_claim_final_verdict),
+        ("SD-04 reviewer pack cannot promote needs_more_evidence", test_sd04_reviewer_pack_cannot_promote_needs_more_evidence),
+        ("SD-04 root reviewer pack json is checked", test_sd04_root_reviewer_pack_json_is_checked),
     ]
     passed = failed = 0
     print("=" * 60)

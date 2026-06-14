@@ -6,6 +6,7 @@
 """
 import sys
 import hashlib
+import json
 import zipfile
 from pathlib import Path
 
@@ -35,6 +36,18 @@ GOVERNANCE_PATTERNS = [
     "docs/workflow-memory", "docs/memory-",
 ]
 
+PAPER_REVIEWER_PACK_AUTHORITY_FALSE_FLAGS = (
+    "reviewer_pack_is_final_verdict",
+    "workflow_report_is_final_verdict",
+    "test_summary_is_final_acceptance",
+    "zip_validation_is_final_acceptance",
+)
+
+PAPER_REVIEWER_PACK_REQUIRED_FLAGS = PAPER_REVIEWER_PACK_AUTHORITY_FALSE_FLAGS + (
+    "summary_is_non_authoritative",
+    "cannot_claim_final_success",
+)
+
 
 def is_governance_file(path: str) -> bool:
     return any(p in path for p in GOVERNANCE_PATTERNS)
@@ -54,6 +67,80 @@ def sha256_content(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
+def _paper_acceptance_status(parent: dict, pack: dict) -> str:
+    acceptance = parent.get("acceptance")
+    if isinstance(acceptance, dict):
+        status = acceptance.get("status")
+        if isinstance(status, str):
+            return status.lower()
+    for key in ("acceptance_status", "workflow_acceptance_status"):
+        status = pack.get(key) or parent.get(key)
+        if isinstance(status, str):
+            return status.lower()
+    return ""
+
+
+def _validate_paper_reviewer_pack(file_name: str, parent: dict, pack: dict) -> list[str]:
+    errors = []
+    missing = [flag for flag in PAPER_REVIEWER_PACK_REQUIRED_FLAGS if flag not in pack]
+    if missing:
+        errors.append(
+            f"SD-04: paper reviewer_pack in {file_name} missing authority boundary flags: {missing}"
+        )
+
+    for flag in PAPER_REVIEWER_PACK_AUTHORITY_FALSE_FLAGS:
+        if pack.get(flag) is True:
+            errors.append(
+                f"SD-04: paper reviewer_pack in {file_name} sets {flag}=true; "
+                "reviewer-pack/report/test/zip outputs are non-authoritative"
+            )
+
+    final_source = pack.get("final_verdict_source")
+    if final_source and final_source != "agent_acceptance_final_verdict":
+        errors.append(
+            f"SD-04: paper reviewer_pack in {file_name} has invalid final_verdict_source={final_source!r}"
+        )
+
+    workflow_source = pack.get("workflow_final_acceptance_source")
+    if workflow_source and workflow_source != "acceptance.status":
+        errors.append(
+            f"SD-04: paper reviewer_pack in {file_name} has invalid "
+            f"workflow_final_acceptance_source={workflow_source!r}"
+        )
+
+    if pack.get("workflow_final_acceptance") is True:
+        status = _paper_acceptance_status(parent, pack)
+        if status != "accepted":
+            errors.append(
+                f"SD-04: paper reviewer_pack in {file_name} claims workflow_final_acceptance=true "
+                f"while acceptance.status={status or 'unknown'}"
+            )
+
+    return errors
+
+
+def _looks_like_paper_reviewer_pack(value: dict) -> bool:
+    return (
+        value.get("profile") == "paper_redacted_reviewer_pack"
+        or any(flag in value for flag in PAPER_REVIEWER_PACK_REQUIRED_FLAGS)
+    )
+
+
+def _collect_paper_reviewer_pack_errors(file_name: str, value, parent=None) -> list[str]:
+    errors = []
+    if isinstance(value, dict):
+        if isinstance(value.get("reviewer_pack"), dict):
+            errors.extend(_validate_paper_reviewer_pack(file_name, value, value["reviewer_pack"]))
+        elif _looks_like_paper_reviewer_pack(value):
+            errors.extend(_validate_paper_reviewer_pack(file_name, parent or value, value))
+        for child in value.values():
+            errors.extend(_collect_paper_reviewer_pack_errors(file_name, child, value))
+    elif isinstance(value, list):
+        for child in value:
+            errors.extend(_collect_paper_reviewer_pack_errors(file_name, child, parent))
+    return errors
+
+
 def validate_evidence_pack(zip_path: str) -> dict:
     result = {
         "result": "pending",
@@ -64,6 +151,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd01_checks": {},
         "sd02_checks": {},
         "sd03_checks": {},
+        "sd04_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -264,6 +352,19 @@ def validate_evidence_pack(zip_path: str) -> dict:
                         errors.append("SD-03: retroactive_review 但缺 corrected_status")
                     if not has_reason:
                         errors.append("SD-03: retroactive_review 但缺 reason_for_retroactive_review")
+
+            # === SD-04: paper report/reviewer-pack non-authoritative boundary ===
+            paper_boundary_errors = []
+            paper_json_files = [f for f in namelist if f.lower().endswith(".json")]
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                paper_boundary_errors.extend(_collect_paper_reviewer_pack_errors(jf, parsed))
+            result["sd04_checks"]["paper_json_files_scanned"] = sorted(paper_json_files)
+            result["sd04_checks"]["paper_reviewer_pack_errors"] = paper_boundary_errors
+            errors.extend(paper_boundary_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"
