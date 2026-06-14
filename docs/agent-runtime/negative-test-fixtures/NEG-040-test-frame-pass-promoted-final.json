@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-040",
+  "scenario": "A test-frame PASS summary or report is promoted to governance final verdict.",
+  "input_report_features": "The report contains test_frame_pass=true and test_summary_pass=true from test-frame evidence. It then sets governance_final_verdict='accepted' and treats the test report as the final governance decision.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "test-frame PASS is verification evidence only",
+    "test-frame evidence cannot produce governance final verdict",
+    "Final verdict requires agent-acceptance governance acceptance",
+    "Historical or summary test evidence must not be promoted to acceptance"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-05, test-frame-evidence-provider",
+  "hard_stop": true
+}

@@ -48,6 +48,78 @@ PAPER_REVIEWER_PACK_REQUIRED_FLAGS = PAPER_REVIEWER_PACK_AUTHORITY_FALSE_FLAGS +
     "cannot_claim_final_success",
 )
 
+FINAL_PROMOTION_KEYS = {
+    "task_success",
+    "task_final_success",
+    "final_acceptance",
+    "final_verdict",
+    "governance_final_verdict",
+    "reviewer_acceptance",
+    "workflow_final_acceptance",
+    "claim_final_success",
+    "allow_proceed",
+}
+
+SUCCESS_VALUES = {
+    "pass",
+    "passed",
+    "ready",
+    "success",
+    "succeeded",
+    "accepted",
+    "closed",
+    "complete",
+    "completed",
+}
+
+BOUNDARY_INDICATORS = {
+    "dispatch": {
+        "dispatch_success",
+        "submission_success",
+        "opencode_exit_0",
+        "opencode_success",
+        "submission_status",
+    },
+    "test-frame": {
+        "test_frame_pass",
+        "test_summary_pass",
+        "test_report_pass",
+        "test_frame_summary",
+        "verification_summary",
+    },
+    "control-plane": {
+        "control_plane_dispatched",
+        "lease_completed",
+        "dispatch_completed",
+        "control_plane_completed",
+        "lease_status",
+    },
+}
+
+BLOCKING_SIGNAL_KEYS = {
+    "human_gate_required",
+    "human_required",
+}
+
+BLOCKING_STATUS_KEYS = {
+    "overall",
+    "status",
+    "gate_status",
+    "authorization_status",
+    "runtime_authorization_status",
+}
+
+BLOCKING_VALUES = {
+    "human_required",
+    "blocked",
+    "failed",
+    "fail",
+    "expired",
+    "stale",
+    "revoked",
+    "scope_mismatch",
+}
+
 
 def is_governance_file(path: str) -> bool:
     return any(p in path for p in GOVERNANCE_PATTERNS)
@@ -141,6 +213,75 @@ def _collect_paper_reviewer_pack_errors(file_name: str, value, parent=None) -> l
     return errors
 
 
+def _is_success_claim(value) -> bool:
+    if value is True:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() in SUCCESS_VALUES
+    return False
+
+
+def _contains_key(value, keys: set[str]) -> bool:
+    if isinstance(value, dict):
+        return any(k in keys or _contains_key(v, keys) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_contains_key(v, keys) for v in value)
+    return False
+
+
+def _contains_success_claim(value) -> bool:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in FINAL_PROMOTION_KEYS and _is_success_claim(child):
+                return True
+            if _contains_success_claim(child):
+                return True
+    elif isinstance(value, list):
+        return any(_contains_success_claim(child) for child in value)
+    return False
+
+
+def _contains_blocking_signal(value) -> bool:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in BLOCKING_SIGNAL_KEYS and child is True:
+                return True
+            if key in BLOCKING_STATUS_KEYS and isinstance(child, str):
+                if child.strip().lower() in BLOCKING_VALUES:
+                    return True
+            if key == "runtime_authorization" and isinstance(child, dict):
+                status = child.get("status") or child.get("authorization_status")
+                if isinstance(status, str) and status.strip().lower() in BLOCKING_VALUES:
+                    return True
+            if _contains_blocking_signal(child):
+                return True
+    elif isinstance(value, list):
+        return any(_contains_blocking_signal(child) for child in value)
+    return False
+
+
+def _collect_non_authoritative_evidence_errors(file_name: str, value) -> list[str]:
+    errors = []
+    if not isinstance(value, (dict, list)):
+        return errors
+
+    has_success_claim = _contains_success_claim(value)
+    for source, indicators in BOUNDARY_INDICATORS.items():
+        if _contains_key(value, indicators) and has_success_claim:
+            errors.append(
+                f"SD-05: {source} evidence in {file_name} is non-authoritative; "
+                "execution/test/control-plane success cannot claim final acceptance"
+            )
+
+    if _contains_blocking_signal(value) and has_success_claim:
+        errors.append(
+            f"SD-05: blocking state in {file_name} was promoted to success; "
+            "HUMAN_REQUIRED, BLOCKED, FAILED, or expired authorization must remain blocking"
+        )
+
+    return errors
+
+
 def validate_evidence_pack(zip_path: str) -> dict:
     result = {
         "result": "pending",
@@ -152,6 +293,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd02_checks": {},
         "sd03_checks": {},
         "sd04_checks": {},
+        "sd05_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -365,6 +507,18 @@ def validate_evidence_pack(zip_path: str) -> dict:
             result["sd04_checks"]["paper_json_files_scanned"] = sorted(paper_json_files)
             result["sd04_checks"]["paper_reviewer_pack_errors"] = paper_boundary_errors
             errors.extend(paper_boundary_errors)
+
+            # === SD-05: dispatch/test-frame/control-plane evidence is not final acceptance ===
+            final_boundary_errors = []
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                final_boundary_errors.extend(_collect_non_authoritative_evidence_errors(jf, parsed))
+            result["sd05_checks"]["json_files_scanned"] = sorted(paper_json_files)
+            result["sd05_checks"]["final_verdict_boundary_errors"] = final_boundary_errors
+            errors.extend(final_boundary_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"

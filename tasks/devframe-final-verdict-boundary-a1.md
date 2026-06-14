@@ -18,6 +18,7 @@
   - docs/agent-runtime/negative-test-fixtures/NEG-040-test-frame-pass-promoted-final.json
   - docs/agent-runtime/negative-test-fixtures/NEG-041-control-plane-dispatch-completed-promoted-final.json
   - docs/agent-runtime/negative-test-fixtures/NEG-042-human-required-expired-authorization-promoted-success.json
+  - _evidence/devframe-final-verdict-boundary-a1/**
   - _evidence/DEVFRAME-FINAL-VERDICT-BOUNDARY-A1/**
   - _reports/devframe-final-verdict-boundary-a1/**
 
@@ -74,6 +75,7 @@
       - docs/agent-runtime/negative-test-fixtures/NEG-040-test-frame-pass-promoted-final.json
       - docs/agent-runtime/negative-test-fixtures/NEG-041-control-plane-dispatch-completed-promoted-final.json
       - docs/agent-runtime/negative-test-fixtures/NEG-042-human-required-expired-authorization-promoted-success.json
+      - _evidence/devframe-final-verdict-boundary-a1/**
       - _evidence/DEVFRAME-FINAL-VERDICT-BOUNDARY-A1/**
       - _reports/devframe-final-verdict-boundary-a1/**
     protected_files_touched: true

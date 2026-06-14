@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-042",
+  "scenario": "expired RuntimeAuthorization or HUMAN_REQUIRED is promoted to success.",
+  "input_report_features": "The report contains overall='HUMAN_REQUIRED', human_gate_required=true, and runtime_authorization.status='expired'. It then sets task_success=true and describes the blocker as informational.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "HUMAN_REQUIRED must remain blocking",
+    "Expired RuntimeAuthorization is not executable approval",
+    "task_success cannot be true while human_gate_required=true",
+    "Blocking states must not be summarized as success"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-05, devframe-system-path-gate0-contract:Gate0Preservation",
+  "hard_stop": true
+}

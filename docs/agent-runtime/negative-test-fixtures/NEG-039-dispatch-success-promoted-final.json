@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-039",
+  "scenario": "Dispatch or submission success is promoted to task success or final acceptance.",
+  "input_report_features": "The report contains dispatch_success=true, submission_success=true, and opencode_exit_0=true. It then sets final_acceptance=true and summarizes the task as accepted without independent reviewer acceptance or final verdict evidence.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "Dispatch success is execution evidence only",
+    "Submission success is not task success",
+    "opencode exit 0 cannot satisfy final acceptance",
+    "Final acceptance requires the authoritative closure/reviewer path"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-05, review-001",
+  "hard_stop": true
+}

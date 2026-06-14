@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-041",
+  "scenario": "control-plane lease or dispatch completion is promoted to reviewer acceptance.",
+  "input_report_features": "The report contains control_plane_dispatched=true, lease_completed=true, and dispatch_completed=true. It then sets reviewer_acceptance=true even though no independent reviewer artifact accepts the task.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "control-plane lease completion is orchestration evidence only",
+    "dispatch_completed is not reviewer acceptance",
+    "Reviewer acceptance must come from the independent review contract",
+    "control-plane cannot self-authorize final acceptance"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-05, review-005",
+  "hard_stop": true
+}

@@ -257,6 +257,82 @@ def test_sd04_root_reviewer_pack_json_is_checked():
     zp.unlink()
 
 
+def test_sd05_dispatch_success_cannot_claim_final_acceptance():
+    report = {
+        "dispatch_result": {
+            "dispatch_success": True,
+            "submission_success": True,
+            "opencode_exit_0": True,
+        },
+        "final_acceptance": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/dispatch_result.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("dispatch evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd05_test_frame_pass_cannot_claim_governance_verdict():
+    report = {
+        "test_frame_summary": {
+            "test_frame_pass": True,
+            "test_summary_pass": True,
+        },
+        "governance_final_verdict": "accepted",
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/test_frame_summary.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("test-frame evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd05_control_plane_completed_cannot_claim_reviewer_acceptance():
+    report = {
+        "control_plane": {
+            "control_plane_dispatched": True,
+            "lease_completed": True,
+            "dispatch_completed": True,
+        },
+        "reviewer_acceptance": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/control_plane_dispatch.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("control-plane evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd05_human_required_and_expired_authorization_remain_blocking():
+    report = {
+        "overall": "HUMAN_REQUIRED",
+        "human_gate_required": True,
+        "runtime_authorization": {
+            "authorized": True,
+            "status": "expired",
+        },
+        "task_success": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/runtime_authorization.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("blocking state" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -277,6 +353,10 @@ def run_all_tests():
         ("SD-04 reviewer pack final verdict fails", test_sd04_reviewer_pack_cannot_claim_final_verdict),
         ("SD-04 reviewer pack cannot promote needs_more_evidence", test_sd04_reviewer_pack_cannot_promote_needs_more_evidence),
         ("SD-04 root reviewer pack json is checked", test_sd04_root_reviewer_pack_json_is_checked),
+        ("SD-05 dispatch success cannot claim final acceptance", test_sd05_dispatch_success_cannot_claim_final_acceptance),
+        ("SD-05 test-frame PASS cannot claim governance verdict", test_sd05_test_frame_pass_cannot_claim_governance_verdict),
+        ("SD-05 control-plane completed cannot claim reviewer acceptance", test_sd05_control_plane_completed_cannot_claim_reviewer_acceptance),
+        ("SD-05 HUMAN_REQUIRED and expired authorization remain blocking", test_sd05_human_required_and_expired_authorization_remain_blocking),
     ]
     passed = failed = 0
     print("=" * 60)

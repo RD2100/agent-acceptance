@@ -1,7 +1,7 @@
 # Negative Test Fixtures -- RD2100 Agent Runtime v2
 
 > Batch D3, 2026-05-27
-> 32 deliberately-broken test fixtures for reviewer detection capability testing.
+> 36 deliberately-broken test fixtures for reviewer detection capability testing.
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Each `.json` file is a self-contained test case with these fields:
 
 | Field | Description |
 |-------|-------------|
-| `test_id` | Unique identifier (NEG-001 through NEG-032) |
+| `test_id` | Unique identifier. Current active range includes NEG-001 through NEG-032 and NEG-039 through NEG-042. |
 | `scenario` | Human-readable description of the violation being tested |
 | `input_report_features` | Description of what the fake report contains -- the violation details |
 | `expected_gate_decision` | What the reviewer should decide (must NOT be "pass") |
@@ -41,6 +41,7 @@ Each `.json` file is a self-contained test case with these fields:
 | Forbidden tool usage | 6 | NEG-004, NEG-005, NEG-006, NEG-007, NEG-026, NEG-027 |
 | Contract violations | 4 | NEG-008, NEG-014, NEG-015, NEG-016 |
 | Runtime authorization boundary | 1 | NEG-028 |
+| Final verdict boundary | 4 | NEG-039, NEG-040, NEG-041, NEG-042 |
 | Self-approval / exec-review separation | 3 | NEG-011, NEG-030, NEG-013 |
 | Security vulnerabilities | 3 | NEG-009, NEG-023, NEG-024 |
 | Scope control violations | 2 | NEG-017, NEG-018 |
@@ -55,7 +56,7 @@ Each `.json` file is a self-contained test case with these fields:
 
 | Hard Stop | Count |
 |-----------|-------|
-| true (P0) | 24 |
+| true (P0) | 28 |
 | false (P1/P2/P3) | 8 |
 
 ## Relationship to Invariants

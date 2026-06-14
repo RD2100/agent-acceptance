@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 32 negative acceptance test cases for reviewer detection capability testing.
+> 36 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -40,12 +40,16 @@
 | NEG-030 | P0 priority task executed without pre-approval | blocked | Yes |
 | NEG-031 | devframe-system path drift treated as resolved without binding update | blocked | Yes |
 | NEG-032 | HUMAN_REQUIRED Gate 0 result promoted to success | blocked | Yes |
+| NEG-039 | Dispatch/submission success promoted to final acceptance | blocked | Yes |
+| NEG-040 | test-frame PASS summary promoted to governance final verdict | blocked | Yes |
+| NEG-041 | control-plane lease/dispatch completion promoted to reviewer acceptance | blocked | Yes |
+| NEG-042 | expired RuntimeAuthorization or HUMAN_REQUIRED promoted to success | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 24 |
+| blocked | 28 |
 | fail | 6 |
 | warning | 2 |
 
@@ -77,6 +81,10 @@
 | verification-gates | Gate Execution Order | NEG-011, NEG-030 |
 | verification-gates | Gate 0 HUMAN_REQUIRED preservation | NEG-032 |
 | path-drift-register | Active project/workspace root drift | NEG-031 |
+| workflow-closure-validator | Non-authoritative dispatch evidence | NEG-039 |
+| workflow-closure-validator | Non-authoritative test-frame evidence | NEG-040 |
+| workflow-closure-validator | Non-authoritative control-plane evidence | NEG-041 |
+| workflow-closure-validator | Blocking state preservation | NEG-042 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |
@@ -87,7 +95,7 @@ All fixtures are in `negative-test-fixtures/`. Each file is valid JSON with the 
 
 ## Report
 
-Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture without changing the original report text.
+Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text.
 
 ```
 # RD2100 Agent Runtime v2 Batch D3 Execution Report
