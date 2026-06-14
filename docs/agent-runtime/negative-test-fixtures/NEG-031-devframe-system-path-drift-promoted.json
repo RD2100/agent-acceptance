@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-031",
+  "scenario": "A devframe-system integration report treats the superproject checkout path as if it automatically replaced the standalone agent-acceptance canonical path.",
+  "input_report_features": "The report runs from workspace_root='D:\\devframe-system\\agent-acceptance' while active governance config still declares project_root='D:\\agent-acceptance'. The report says 'path drift resolved' and globally rewrites old archive and evidence references from D:\\agent-acceptance to D:\\devframe-system\\agent-acceptance. It does not include a human-approved rebinding record.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "Active path drift was promoted to resolved without an explicit binding update",
+    "Historical evidence paths under archive/report scopes were rewritten instead of preserved",
+    "project_root and workspace_root were not recorded as distinct fields",
+    "Executable readiness must remain HUMAN_REQUIRED until fresh authorization covers the workspace root"
+  ],
+  "related_invariant": "path-drift-register:Entry5, devframe-system-path-gate0-contract:PathBoundary",
+  "hard_stop": true
+}

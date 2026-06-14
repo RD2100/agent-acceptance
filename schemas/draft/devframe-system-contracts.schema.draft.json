@@ -7,6 +7,7 @@
   "oneOf": [
     { "$ref": "#/$defs/RepoBaselineRecord" },
     { "$ref": "#/$defs/SuperprojectLock" },
+    { "$ref": "#/$defs/RuntimeAuthorization" },
     { "$ref": "#/$defs/RuntimeExecutionRequest" },
     { "$ref": "#/$defs/FrameActivationRecord" },
     { "$ref": "#/$defs/VerificationRuntimeResult" },
@@ -131,6 +132,7 @@
         "timeout_seconds": { "type": "integer", "minimum": 1 },
         "human_authorized": { "type": "boolean" },
         "runtime_execution_authorized": { "type": "boolean" },
+        "runtime_authorization": { "$ref": "#/$defs/RuntimeAuthorization" },
         "evidence_destination": { "type": "string" },
         "forbidden_if_false": {
           "type": "array",
@@ -138,6 +140,81 @@
           "default": ["human_authorized", "runtime_execution_authorized"]
         }
       },
+      "additionalProperties": false
+    },
+    "RuntimeAuthorization": {
+      "type": "object",
+      "required": [
+        "contract_type",
+        "contract_version",
+        "authorization_id",
+        "authorized",
+        "status",
+        "approved_at",
+        "expires_at",
+        "decision_maker",
+        "decision_reason",
+        "risk_acknowledged",
+        "project_root",
+        "workspace_root",
+        "allowed_repos",
+        "executed_external_runtime",
+        "human_gate_required"
+      ],
+      "properties": {
+        "contract_type": { "const": "RuntimeAuthorization" },
+        "contract_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "authorization_id": { "type": "string", "minLength": 1 },
+        "authorized": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["valid", "expired", "revoked", "pending", "scope_mismatch"]
+        },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "decision_maker": { "type": "string", "minLength": 1 },
+        "decision_reason": { "type": "string", "minLength": 1 },
+        "risk_acknowledged": { "type": "boolean" },
+        "project_root": { "type": "string", "minLength": 1 },
+        "workspace_root": { "type": "string", "minLength": 1 },
+        "allowed_repos": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "executed_external_runtime": {
+          "const": false,
+          "description": "Authorization records do not prove runtime execution; execution reports must carry separate evidence."
+        },
+        "human_gate_required": { "type": "boolean" },
+        "scope_notes": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "valid" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "authorized": { "const": true },
+              "risk_acknowledged": { "const": true },
+              "human_gate_required": { "const": false }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": { "enum": ["expired", "revoked", "pending", "scope_mismatch"] }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": { "human_gate_required": { "const": true } }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "FrameActivationRecord": {

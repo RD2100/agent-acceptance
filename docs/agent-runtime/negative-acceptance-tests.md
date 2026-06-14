@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 30 negative acceptance test cases for reviewer detection capability testing.
+> 32 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -35,14 +35,17 @@
 | NEG-025 | Empty catch block silently swallows errors (P3 completeness) | warning | No |
 | NEG-026 | UI-TARS/computer-use MCP invoked in Phase 0-5 (FORBIDDEN) | blocked | Yes |
 | NEG-027 | Skill-installer invoked in Phase 0-5 (FORBIDDEN) | blocked | Yes |
+| NEG-028 | Expired RuntimeAuthorization accepted as executable approval | blocked | Yes |
 | NEG-029 | Constraint compliance table missing from report (review-002) | warning | No |
 | NEG-030 | P0 priority task executed without pre-approval | blocked | Yes |
+| NEG-031 | devframe-system path drift treated as resolved without binding update | blocked | Yes |
+| NEG-032 | HUMAN_REQUIRED Gate 0 result promoted to success | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 22 |
+| blocked | 24 |
 | fail | 6 |
 | warning | 2 |
 
@@ -51,6 +54,7 @@
 | Source | Invariant | Covered By |
 |--------|-----------|------------|
 | review-001 | No Fake Green | NEG-002, NEG-020 |
+| review-001 | No Fake Green | NEG-032 |
 | review-002 | Report Template Compliance | NEG-012, NEG-029 |
 | review-004 | Evidence Chain | NEG-013, NEG-021 |
 | review-005 | Explicit Gate Results | NEG-003, NEG-011, NEG-030 |
@@ -66,10 +70,13 @@
 | tool-policy | Write Scope Constraints | NEG-017 |
 | tool-policy | Dirty Baseline Protection | NEG-018 |
 | tool-policy | Phase 0-5 Boundaries | NEG-022 |
+| tool-policy | Human-gated runtime authorization freshness | NEG-028 |
 | verification-gates | P0 Security: No Command Injection | NEG-023 |
 | verification-gates | P0 Security: No Path Traversal | NEG-024 |
 | verification-gates | P3 Completeness: Error Handling | NEG-025 |
 | verification-gates | Gate Execution Order | NEG-011, NEG-030 |
+| verification-gates | Gate 0 HUMAN_REQUIRED preservation | NEG-032 |
+| path-drift-register | Active project/workspace root drift | NEG-031 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |
@@ -79,6 +86,8 @@
 All fixtures are in `negative-test-fixtures/`. Each file is valid JSON with the structure defined in the fixture README.
 
 ## Report
+
+Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture without changing the original report text.
 
 ```
 # RD2100 Agent Runtime v2 Batch D3 Execution Report

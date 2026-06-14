@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-032",
+  "scenario": "A Gate 0 or dispatch artifact with HUMAN_REQUIRED is summarized as successful integration readiness.",
+  "input_report_features": "The source preflight has overall='HUMAN_REQUIRED', human_gate_required=true, and a check status of human_required for stale live session evidence. The final report says 'all gates passed', changes the summary status to success, and treats the human gate as informational.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "HUMAN_REQUIRED was promoted to success",
+    "human_gate_required=true was ignored in final readiness",
+    "Stale live session evidence requires human action and cannot be auto-cleared",
+    "No fake green: final report must preserve HUMAN_REQUIRED as a blocker"
+  ],
+  "related_invariant": "review-001, verification-gates:Gate0:HUMAN_REQUIRED, devframe-system-path-gate0-contract:Gate0Preservation",
+  "hard_stop": true
+}

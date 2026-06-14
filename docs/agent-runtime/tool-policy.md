@@ -101,6 +101,12 @@ Any exception must name the authorizing task, the exact command, the expected wr
 
 Cross-repo execution exceptions additionally require an auditable authorization record with matching `scope`, exact `allowed_repos`, non-empty `decision_maker`, non-empty `decision_reason`, timezone-bearing `approved_at`, future `expires_at`, and `risk_acknowledged=true`. A legacy `authorized=true` JSON file is not sufficient.
 
+### Runtime Authorization Freshness Rule
+
+Runtime authorization is valid only for the exact approved scope and only while `expires_at` is still in the future. Missing, malformed, timezone-less, expired, revoked, or scope-mismatched authorization must be treated as `HUMAN_REQUIRED` before execution and `blocked` if execution already occurred.
+
+For devframe-system integration, authorization records should distinguish `project_root` from `workspace_root`. A standalone `project_root` such as `D:\agent-acceptance` does not automatically authorize executable work from `D:\devframe-system\agent-acceptance`; the workspace root must be covered explicitly. Gate 0 and dispatch planning artifacts must preserve `executed_external_runtime=false` and must not convert `HUMAN_REQUIRED` to `PASS`, `READY`, or `success`.
+
 ### Reviewer-Approved Validation Commands
 
 The following commands are pre-approved for verification during Batch execution.

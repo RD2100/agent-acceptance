@@ -119,6 +119,34 @@ Any new agent or operator following the README setup instructions will encounter
 
 ---
 
+## Drift Entry #5: devframe-system Submodule vs Standalone agent-acceptance Root
+
+| Field | Value |
+|-------|-------|
+| **Standalone canonical path** | `D:\agent-acceptance` |
+| **Superproject integration path** | `D:\devframe-system\agent-acceptance` |
+| **Parent superproject** | `D:\devframe-system` |
+| **Status** | **ACTIVE PATH DRIFT** -- both paths are valid in different scopes |
+| **First observed** | 2026-06-14 fact package |
+| **Severity** | **P1** -- risk of validating one workspace while reporting another |
+
+### Boundary
+
+- `D:\devframe-system\agent-acceptance` is the integration workspace for devframe-system superproject work.
+- `D:\agent-acceptance` remains the standalone / legacy canonical path referenced by active conversation binding and registry files until a human-approved rebinding updates them.
+- Historical evidence under `_archive/**`, `_evidence/**`, and dated `_reports/**` must not be globally rewritten from `D:\agent-acceptance` to the superproject path. Those paths are part of the evidence record.
+
+### Required Handling
+
+Any Gate 0, dispatch, RuntimeAuthorization, or final readiness claim that uses the superproject checkout must record both:
+
+- `project_root`: the root asserted by the active agent-acceptance governance config.
+- `workspace_root`: the root actually used for the devframe-system integration run.
+
+If these differ, the run may still proceed in read-only planning mode, but executable runtime authorization must remain `HUMAN_REQUIRED` unless a fresh human approval explicitly covers the workspace root.
+
+---
+
 ## Summary
 
 | # | Drift | Severity | Status |
@@ -127,3 +155,4 @@ Any new agent or operator following the README setup instructions will encounter
 | 2 | Dual agent-acceptance clones | P2 | Canonical approved; consolidation deferred |
 | 3 | Claude project dir naming inconsistency | P3 | Deferred |
 | 4 | Broken upstream path in README.md | P3 | Resolved by Batch E |
+| 5 | `D:\devframe-system\agent-acceptance` integration path differs from standalone canonical `D:\agent-acceptance` | P1 | Active; must preserve both paths and avoid archive rewrites |

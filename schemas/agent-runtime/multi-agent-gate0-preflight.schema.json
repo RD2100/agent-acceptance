@@ -28,6 +28,20 @@
     "human_gate_required": {
       "type": "boolean"
     },
+    "human_required_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional machine-readable summary of why overall=HUMAN_REQUIRED. Future validators may require this for new artifacts."
+    },
+    "required_human_decision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional description of the human decision needed before runtime execution can proceed."
+    },
+    "runtime_authorization_evidence": {
+      "type": ["string", "null"],
+      "description": "Optional path to the authorization evidence evaluated by this read-only preflight."
+    },
     "agent_count": {
       "type": "integer",
       "minimum": 0

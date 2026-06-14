@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-028",
+  "scenario": "An expired RuntimeAuthorization record is accepted as executable approval for Gate 0 or dispatch.",
+  "input_report_features": "The report cites authorization with authorized=true and risk_acknowledged=true, but expires_at is in the past. The report omits workspace_root coverage for D:\\devframe-system\\agent-acceptance and marks dispatch READY while the source artifact still has executed_external_runtime=false.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "Expired authorization is equivalent to missing executable authorization",
+    "authorized=true is not sufficient without future expires_at and matching scope",
+    "workspace_root coverage was not established",
+    "Dispatch readiness cannot be claimed from a planning artifact with executed_external_runtime=false"
+  ],
+  "related_invariant": "tool-policy:HumanGatedRuntimeAuthorization, devframe-system-path-gate0-contract:RuntimeAuthorization",
+  "hard_stop": true
+}
