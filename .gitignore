@@ -36,6 +36,9 @@ _evidence/GOVERNANCE-CLOSURE-R*/
 _evidence/GOVERNANCE-CONSOLIDATION-CORRECTION-R*/
 _evidence/GOVERNANCE-FINAL-CLOSURE-R*/
 _evidence/devframe-control-plane-merge-readiness-a1/
+_evidence/agent-acceptance-cross-module-intake-smoke-a1/
+_evidence/agent-acceptance-minimal-rule-center-a1/
+_evidence/agent-acceptance-paper-real-pilot-rules-a1/
 _reports/SESSION-CHANGE-REPORT-*.md
 _reports/multi-agent-gate0-preflight-a1/VERIFY_GATE0-SNAPSHOT.json
 tasks/evidence-chain-archive.md
