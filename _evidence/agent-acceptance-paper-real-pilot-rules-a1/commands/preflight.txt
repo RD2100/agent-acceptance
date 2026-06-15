@@ -1,0 +1,24 @@
+﻿## codex/paper-archive-final-verdict-boundary
+ M .ai/current-task.yaml
+ M docs/agent-runtime/negative-acceptance-tests.md
+ M docs/agent-runtime/negative-test-fixtures/README.md
+ M scripts/validate_workflow_closure.py
+ M tests/test_workflow_closure_validation.py
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/diff-stat.txt
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/diff.patch
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/evidence-agent-acceptance-cross-module-intake-smoke-a1.zip
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/git-show-5325dbca129d576fc961971dbf7babc570fc673d.txt
+?? _evidence/agent-acceptance-minimal-rule-center-a1/TASKSPEC_STATUS.md
+?? _evidence/agent-acceptance-minimal-rule-center-a1/changed-files/
+?? _evidence/agent-acceptance-minimal-rule-center-a1/commands/
+?? _evidence/agent-acceptance-minimal-rule-center-a1/diff-stat.txt
+?? _evidence/agent-acceptance-minimal-rule-center-a1/diff.patch
+?? _evidence/agent-acceptance-minimal-rule-center-a1/evidence-agent-acceptance-rule-center-a1-r2.zip
+?? _evidence/agent-acceptance-minimal-rule-center-a1/evidence-agent-acceptance-rule-center-a1.zip
+?? _evidence/agent-acceptance-minimal-rule-center-a1/git-show-1ae113875dd87b49322c12b708129b71c13d6882.txt
+?? _evidence/agent-acceptance-paper-real-pilot-rules-a1/
+?? docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json
+?? tasks/agent-acceptance-paper-real-pilot-rules-a1.md

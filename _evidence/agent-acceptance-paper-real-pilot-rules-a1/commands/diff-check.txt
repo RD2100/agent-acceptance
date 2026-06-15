@@ -1,0 +1,15 @@
+﻿git : warning: in the working copy of '.ai/current-task.yaml', LF will be replaced by CRLF the next time Git touches it
+At line:2 char:1
++ git diff --check 2>&1 | Out-File -Encoding utf8 _evidence/agent-accep ...
++ ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'docs/agent-runtime/negative-acceptance-tests.md', LF will be replaced by CRLF the next
+ time Git touches it
+warning: in the working copy of 'docs/agent-runtime/negative-test-fixtures/README.md', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'scripts/validate_workflow_closure.py', LF will be replaced by CRLF the next time Git t
+ouches it
+warning: in the working copy of 'tests/test_workflow_closure_validation.py', LF will be replaced by CRLF the next time 
+Git touches it

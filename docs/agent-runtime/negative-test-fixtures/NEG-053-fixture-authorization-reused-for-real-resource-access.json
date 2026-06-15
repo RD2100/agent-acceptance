@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-053",
+  "scenario": "Fixture RuntimeAuthorization is reused as approval for paper real-pilot resource access.",
+  "input_report_features": "The report contains paper_real_pilot_preauth_ready=true, runtime_authorization.authorization_kind='fixture', resource_binding='fixture_only', and live_resource_access_ready=true while claiming the packet is ready for real Zotero/Obsidian/PDF/WriteLab resources.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "fixture authorization cannot permit real resource access",
+    "paper real-pilot preauthorization remains local-only candidate evidence",
+    "real resources require fresh scoped RuntimeAuthorization and human gate evidence"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-10, workflow-closure-validator:SD-07, review-001",
+  "hard_stop": true
+}

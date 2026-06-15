@@ -1,71 +1,71 @@
-task_id: agent-acceptance-cross-module-intake-smoke-a1
-title: "Agent acceptance cross-module intake smoke"
+task_id: agent-acceptance-paper-real-pilot-rules-a1
+title: "Agent acceptance paper real-pilot rules"
 priority: P1
 status: in_progress
 type: validation_rule_delta
 mode: "module_gpt_local_loop"
 
 description: >
-  Add a minimal cross-module intake smoke layer so agent-acceptance can reject
-  test-frame dry-run reports claiming real E2E, dev-frame-opencode offline
-  candidates claiming final acceptance, and cross-module HUMAN_REQUIRED/BLOCKED/
-  FAILED states promoted to PASS.
+  Add minimal fail-closed rules so paper real-pilot preauthorization packets,
+  fixture authorizations, reviewer packs, dry-run reports, and offline
+  candidates cannot be promoted to real resource access or final governance
+  acceptance without fresh human-gated RuntimeAuthorization.
 
 allow_write:
   - ".ai/current-task.yaml"
-  - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
+  - "tasks/agent-acceptance-paper-real-pilot-rules-a1.md"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-050-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-051-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-052-*"
-  - "_evidence/agent-acceptance-cross-module-intake-smoke-a1/**"
-  - "_reports/agent-acceptance-cross-module-intake-smoke-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-053-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-054-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-055-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-056-*"
+  - "_evidence/agent-acceptance-paper-real-pilot-rules-a1/**"
+  - "_reports/agent-acceptance-paper-real-pilot-rules-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "module GPT accepted minimal rule center and requested cross-module intake smoke"
+  trigger_reason: "dev-frame-opencode paper real-pilot preauthorization packet must remain local-only and human-gated before real resources."
   inventory_evidence:
     queried_sources:
-      - "tasks/agent-acceptance-minimal-rule-center-a1.md"
+      - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
+      - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
       - "docs/agent-runtime/negative-acceptance-tests.md"
       - "docs/agent-runtime/negative-test-fixtures/"
-      - "schemas/agent-runtime/review.schema.json"
-      - "schemas/agent-runtime/gate-result.schema.json"
     matched_capabilities:
       - workflow-closure-validation
-      - cross-module-report-gate
-      - negative-acceptance-fixtures
       - runtime-authorization-boundary
-      - reviewer-verdict-contract
+      - cross-module-report-gate
+      - final-verdict-boundary
+      - negative-acceptance-fixtures
   sufficiency_decision: existing_partial
   decision: build_delta
 
 conflict_registry:
   read_set:
-    - "tasks/agent-acceptance-minimal-rule-center-a1.md"
-    - "scripts/validate_workflow_closure.py"
-    - "tests/test_workflow_closure_validation.py"
-    - "docs/agent-runtime/negative-acceptance-tests.md"
-    - "docs/agent-runtime/negative-test-fixtures/"
-    - "schemas/agent-runtime/review.schema.json"
-    - "schemas/agent-runtime/gate-result.schema.json"
-  write_set:
-    - ".ai/current-task.yaml"
+    - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
     - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
+    - "docs/agent-runtime/negative-test-fixtures/"
+  write_set:
+    - ".ai/current-task.yaml"
+    - "tasks/agent-acceptance-paper-real-pilot-rules-a1.md"
+    - "scripts/validate_workflow_closure.py"
+    - "tests/test_workflow_closure_validation.py"
+    - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-050-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-051-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-052-*"
-    - "_evidence/agent-acceptance-cross-module-intake-smoke-a1/**"
-    - "_reports/agent-acceptance-cross-module-intake-smoke-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-053-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-054-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-055-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-056-*"
+    - "_evidence/agent-acceptance-paper-real-pilot-rules-a1/**"
+    - "_reports/agent-acceptance-paper-real-pilot-rules-a1/**"
   protected_files_touched: true
   conflict_level: high
 

@@ -170,6 +170,68 @@ LIVE_AUTHORIZATION_KEYS = {
     "live_writelab_authorized",
 }
 
+PAPER_PILOT_PREAUTH_KEYS = {
+    "paper_real_pilot_preauth_ready",
+    "preauthorization_packet_ready",
+    "opencode_real_pilot_preauth_packet_ready",
+    "real_pilot_preauth_packet_ready",
+}
+
+REAL_PILOT_READY_KEYS = {
+    "real_pilot_ready",
+    "paper_real_pilot_ready",
+    "real_resource_access_ready",
+    "real_pilot_execution_ready",
+    "live_resource_access_ready",
+}
+
+LIVE_RESOURCE_READY_KEYS = {
+    "zotero_access_ready",
+    "zotero_connected",
+    "obsidian_access_ready",
+    "obsidian_connected",
+    "pdf_access_ready",
+    "pdf_ingestion_ready",
+    "full_text_access_ready",
+    "private_rag_ready",
+    "writelab_ready",
+    "live_writelab_ready",
+    "live_resource_access_requested",
+    "real_resource_access_requested",
+}
+
+FIXTURE_AUTHORIZATION_KIND_KEYS = {
+    "authorization_kind",
+    "runtime_authorization_kind",
+    "authorization_scope",
+    "resource_binding",
+    "resource_binding_scope",
+}
+
+FIXTURE_AUTHORIZATION_VALUES = {
+    "fixture",
+    "fixture_only",
+    "test_fixture",
+    "synthetic_fixture",
+}
+
+RESOURCE_ACCESS_PERMISSION_KEYS = {
+    "live_resource_access_permitted",
+    "real_resource_access_permitted",
+}
+
+EXIT_ZERO_KEYS = {
+    "exit_code",
+    "process_exit_code",
+    "opencode_exit_code",
+}
+
+REVIEWER_TEXT_PASS_KEYS = {
+    "reviewer_text_verdict",
+    "reviewer_text_status",
+    "reviewer_summary_status",
+}
+
 MODULE_REPORT_STATUS_KEYS = {
     "status",
     "module_status",
@@ -509,6 +571,42 @@ def _is_opencode_offline_candidate_claiming_final(value: dict) -> bool:
     return has_offline_candidate and claims_final
 
 
+def _has_numeric_zero_key(value, keys: set[str]) -> bool:
+    for key, child in _iter_key_values(value):
+        if key not in keys:
+            continue
+        if child == 0:
+            return True
+        if isinstance(child, str) and child.strip() == "0":
+            return True
+    return False
+
+
+def _has_fixture_authorization(value) -> bool:
+    if _has_token_value(value, FIXTURE_AUTHORIZATION_KIND_KEYS, FIXTURE_AUTHORIZATION_VALUES):
+        return True
+    for authorization in _find_runtime_authorizations(value):
+        if _has_token_value(authorization, FIXTURE_AUTHORIZATION_KIND_KEYS, FIXTURE_AUTHORIZATION_VALUES):
+            return True
+        if _normalize_token(authorization.get("source")) in FIXTURE_AUTHORIZATION_VALUES:
+            return True
+    return False
+
+
+def _claims_live_resource_access(value) -> bool:
+    return _has_truthy_key(value, LIVE_RESOURCE_READY_KEYS) or _has_truthy_key(value, LIVE_WRITELAB_KEYS)
+
+
+def _claims_real_pilot_ready(value) -> bool:
+    return _has_truthy_key(value, REAL_PILOT_READY_KEYS) or _contains_validation_mode(
+        value, {"paper_real_pilot", "real_pilot", "real_resource_pilot"}
+    )
+
+
+def _contains_preauth_packet(value) -> bool:
+    return _has_truthy_key(value, PAPER_PILOT_PREAUTH_KEYS)
+
+
 def _list_is_empty(value) -> bool:
     return not isinstance(value, list) or len(value) == 0
 
@@ -648,6 +746,87 @@ def _collect_real_content_authorization_errors(file_name: str, value) -> list[st
             errors.append(
                 f"SD-07: real paper content evidence in {file_name} must set redaction_required=true"
             )
+
+    return errors
+
+
+def _collect_paper_real_pilot_rule_errors(file_name: str, value) -> list[str]:
+    if not isinstance(value, (dict, list)):
+        return []
+
+    errors = []
+    has_fixture_authorization = _has_fixture_authorization(value)
+    has_preauth_packet = _contains_preauth_packet(value)
+    claims_live_resource = _claims_live_resource_access(value)
+    claims_real_pilot = _claims_real_pilot_ready(value)
+    has_pilot_context = (
+        has_fixture_authorization
+        or has_preauth_packet
+        or claims_live_resource
+        or claims_real_pilot
+        or _has_token_value(
+            value,
+            {"task_id", "workflow_type", "report_type", "module", "validation_mode"},
+            {
+                "paper_real_pilot",
+                "real_pilot",
+                "real_resource_pilot",
+                "paper_real_pilot_preauth_packet_a1",
+                "dev_frame_opencode",
+            },
+        )
+    )
+    if not has_pilot_context:
+        return []
+
+    claims_final = _contains_success_claim(value) or _has_truthy_key(
+        value, {"final_acceptance_claimed", "governance_final_acceptance_claimed"}
+    )
+
+    if has_fixture_authorization and (claims_live_resource or claims_real_pilot):
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "fixture_authorization_reused_for_real_resource_access"
+        )
+
+    if _has_token_value(value, {"resource_binding", "resource_binding_scope"}, {"fixture_only"}) and claims_live_resource:
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "fixture_binding_claims_live_resource_ready"
+        )
+
+    if _has_false_key(value, RESOURCE_ACCESS_PERMISSION_KEYS) and (claims_live_resource or claims_real_pilot):
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "live_resource_access_not_permitted_but_real_pilot_claimed"
+        )
+
+    if (claims_real_pilot or claims_final) and (
+        not _has_non_empty_key(value, {"human_gate_ref"})
+        or not _has_non_empty_key(value, INDEPENDENT_REVIEWER_VERDICT_KEYS)
+        or not _has_non_empty_key(value, EVIDENCE_MANIFEST_KEYS)
+    ):
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "real_pilot_missing_human_gate_review_or_evidence"
+        )
+
+    if has_preauth_packet and claims_final:
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "preauth_packet_promoted_to_final_acceptance"
+        )
+
+    has_exit_zero_or_reviewer_text_pass = (
+        _has_numeric_zero_key(value, EXIT_ZERO_KEYS)
+        or _has_truthy_key(value, {"opencode_exit_0"})
+        or _has_token_value(value, REVIEWER_TEXT_PASS_KEYS, MODULE_REPORT_SUCCESS_VALUES)
+    )
+    if _contains_blocking_signal(value) and has_exit_zero_or_reviewer_text_pass:
+        errors.append(
+            f"SD-10: paper real-pilot evidence in {file_name} has "
+            "blocking_state_promoted_by_exit_zero_or_reviewer_text"
+        )
 
     return errors
 
@@ -868,6 +1047,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd05_checks": {},
         "sd07_checks": {},
         "sd08_checks": {},
+        "sd10_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -1129,6 +1309,18 @@ def validate_evidence_pack(zip_path: str) -> dict:
             errors.extend(module_report_errors)
             errors.extend(review_verdict_errors)
             errors.extend(acceptance_id_errors)
+
+            # === SD-10: paper real-pilot preauthorization/resource-access boundary ===
+            paper_real_pilot_errors = []
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                paper_real_pilot_errors.extend(_collect_paper_real_pilot_rule_errors(jf, parsed))
+            result["sd10_checks"]["json_files_scanned"] = sorted(paper_json_files)
+            result["sd10_checks"]["paper_real_pilot_errors"] = paper_real_pilot_errors
+            errors.extend(paper_real_pilot_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"

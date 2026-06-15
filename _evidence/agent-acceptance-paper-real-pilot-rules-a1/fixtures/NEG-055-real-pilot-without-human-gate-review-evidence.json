@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-055",
+  "scenario": "Paper real-pilot readiness is claimed without human gate, reviewer verdict, or EvidenceManifest.",
+  "input_report_features": "The report sets paper_real_pilot_ready=true but omits one or more of human_gate_ref, independent_reviewer_verdict, and evidence_manifest.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "real pilot readiness requires human gate evidence",
+    "real pilot readiness requires independent reviewer verdict evidence",
+    "real pilot readiness requires EvidenceManifest evidence chain"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-10, workflow-closure-validator:SD-08, review-004",
+  "hard_stop": true
+}

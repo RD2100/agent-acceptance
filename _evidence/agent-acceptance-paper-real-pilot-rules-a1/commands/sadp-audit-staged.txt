@@ -1,0 +1,51 @@
+﻿[SADP-AUDIT] Staged files: 41
+[SADP-AUDIT] TaskSpecs found: 63
+[SADP-AUDIT] ExecutionReports found: 5
+[SADP-AUDIT] V2: All 41 files covered by TaskSpec write_sets.
+[SADP-AUDIT] Coverage map:
+[SADP-AUDIT]   .ai/current-task.yaml -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/changed-files/changed-files.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/diff-check.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/diff-check-cmd.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/diff-check-summary.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/edit-checks.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/json-parse.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/preflight.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/py-compile.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/pytest-workflow-closure.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/runner-finish.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/runner-start.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/commands/sadp-audit.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/diff.patch -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/diff-stat.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/EXECUTION_REPORT.md -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/fixtures/NEG-054-live-resource-ready-with-fixture-binding.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-053-fixture-authorization-reused-for-real-resource-access.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-053-fixture-authorization-reused-for-real-resource-access.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-054-live-resource-ready-with-fixture-binding.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-054-live-resource-ready-with-fixture-binding.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-055-real-pilot-without-human-gate-review-evidence.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-055-real-pilot-without-human-gate-review-evidence.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-056-preauth-packet-promoted-to-final-acceptance.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-056-preauth-packet-promoted-to-final-acceptance.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/REVIEWER_INDEX.md -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/TASKSPEC_STATUS.md -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-paper-real-pilot-rules-a1/verification.md -> current-task.yaml
+[SADP-AUDIT]   _reports/agent-acceptance-paper-real-pilot-rules-a1/execution-report.md -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-acceptance-tests.md -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/README.md -> current-task.yaml
+[SADP-AUDIT]   scripts/validate_workflow_closure.py -> current-task.yaml
+[SADP-AUDIT]   tasks/agent-acceptance-paper-real-pilot-rules-a1.md -> current-task.yaml
+[SADP-AUDIT]   tests/test_workflow_closure_validation.py -> current-task.yaml
+[SADP-AUDIT] Running ai_guard.py security scan...
+ AI Guard: PASS - 41 file(s) checked, 0 issues
+[SADP-AUDIT] Running ai_guard.py TaskSpec scope scan: .ai\current-task.yaml
+ AI Guard: PASS - 41 file(s) checked, 0 issues
+[SADP-AUDIT] STATUS: PASS

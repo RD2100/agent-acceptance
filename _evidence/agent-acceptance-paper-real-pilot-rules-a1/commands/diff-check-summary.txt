@@ -1,0 +1,3 @@
+﻿git diff --check emitted only CRLF conversion warnings when stderr was captured by PowerShell.
+Whitespace check exit code without stderr warnings suppressed:
+LASTEXITCODE=0

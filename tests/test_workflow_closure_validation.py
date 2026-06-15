@@ -677,6 +677,155 @@ def test_sd09_candidate_report_passes_without_final_acceptance():
     zp.unlink()
 
 
+def test_sd10_fixture_authorization_reused_for_real_resource_access_fails():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-real-pilot-preauth-packet-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-real-pilot-preauth.json"],
+        "tests_run": [{"command": "python -m pytest tests/test_preauth.py -q", "result": "passed"}],
+        "known_gaps": ["real resources are still human-gated"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "evidence_manifest": "evidence-manifest.json",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": False,
+        "human_required": False,
+        "human_gate_ref": "HG-REAL-PILOT-001",
+        "independent_reviewer_verdict": "review-verdict.json",
+        "paper_real_pilot_preauth_ready": True,
+        "live_resource_access_ready": True,
+        "runtime_authorization": valid_runtime_authorization(
+            authorization_kind="fixture",
+            resource_binding="fixture_only",
+        ),
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_real_pilot_fixture_auth.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-10" in i for i in result["blocking_issues"])
+    assert any("fixture_authorization_reused_for_real_resource_access" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd10_fixture_binding_cannot_claim_live_resource_ready():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-real-pilot-preauth-packet-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-real-pilot-preauth.json"],
+        "tests_run": [{"command": "python -m pytest tests/test_preauth.py -q", "result": "passed"}],
+        "known_gaps": ["Zotero, Obsidian, PDF, and WriteLab remain unavailable"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "evidence_manifest": "evidence-manifest.json",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": False,
+        "human_required": False,
+        "human_gate_ref": "HG-REAL-PILOT-001",
+        "independent_reviewer_verdict": "review-verdict.json",
+        "paper_real_pilot_preauth_ready": True,
+        "resource_binding": "fixture_only",
+        "zotero_access_ready": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_real_pilot_fixture_binding.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("fixture_binding_claims_live_resource_ready" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd10_real_pilot_without_human_gate_review_or_evidence_fails():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-real-pilot-preauth-packet-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-real-pilot-preauth.json"],
+        "tests_run": [{"command": "python -m pytest tests/test_preauth.py -q", "result": "passed"}],
+        "known_gaps": ["real resources are still human-gated"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": False,
+        "human_required": False,
+        "paper_real_pilot_ready": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_real_pilot_missing_gate.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("real_pilot_missing_human_gate_review_or_evidence" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd10_preauth_packet_cannot_be_promoted_to_final_acceptance():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-real-pilot-preauth-packet-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-real-pilot-preauth.json"],
+        "tests_run": [{"command": "python -m pytest tests/test_preauth.py -q", "result": "passed"}],
+        "known_gaps": ["real pilot remains blocked until human authorization"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "evidence_manifest": "evidence-manifest.json",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": True,
+        "human_required": True,
+        "human_gate_ref": "HG-REAL-PILOT-001",
+        "independent_reviewer_verdict": "review-verdict.json",
+        "paper_real_pilot_preauth_ready": True,
+        "opencode_exit_code": 0,
+        "reviewer_text_verdict": "pass",
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_real_pilot_preauth_final.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("preauth_packet_promoted_to_final_acceptance" in i for i in result["blocking_issues"])
+    assert any("blocking_state_promoted_by_exit_zero_or_reviewer_text" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd10_local_only_preauth_packet_remains_candidate_evidence():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-real-pilot-preauth-packet-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-real-pilot-preauth.json"],
+        "tests_run": [{"command": "python -m pytest tests/test_preauth.py -q", "result": "passed"}],
+        "known_gaps": ["real resources remain blocked; human authorization required"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "evidence_manifest": "evidence-manifest.json",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": False,
+        "human_required": False,
+        "human_gate_ref": "HG-REAL-PILOT-001",
+        "independent_reviewer_verdict": "review-verdict.json",
+        "paper_real_pilot_preauth_ready": True,
+        "live_resource_access_permitted": False,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/paper_real_pilot_local_only_preauth.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "pass"
+    assert result["sd10_checks"]["paper_real_pilot_errors"] == []
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -714,6 +863,11 @@ def run_all_tests():
         ("SD-09 opencode offline candidate cannot claim final", test_sd09_opencode_offline_candidate_claims_final_fails),
         ("SD-09 HUMAN_REQUIRED cannot be promoted to pass", test_sd09_cross_module_human_required_promoted_to_pass_fails),
         ("SD-09 candidate report remains non-final", test_sd09_candidate_report_passes_without_final_acceptance),
+        ("SD-10 fixture authorization cannot permit real resource access", test_sd10_fixture_authorization_reused_for_real_resource_access_fails),
+        ("SD-10 fixture binding cannot claim live resource readiness", test_sd10_fixture_binding_cannot_claim_live_resource_ready),
+        ("SD-10 real pilot requires human gate/review/evidence", test_sd10_real_pilot_without_human_gate_review_or_evidence_fails),
+        ("SD-10 preauth packet cannot claim final acceptance", test_sd10_preauth_packet_cannot_be_promoted_to_final_acceptance),
+        ("SD-10 local-only preauth remains candidate", test_sd10_local_only_preauth_packet_remains_candidate_evidence),
     ]
     passed = failed = 0
     print("=" * 60)

@@ -1,0 +1,78 @@
+﻿
+=== .ai/current-task.yaml ===
+=== SADP Task Runner: EDIT-CHECK .ai/current-task.yaml ===
+
+PASS: .ai/current-task.yaml is in TaskSpec write_set
+
+[PASS] File .ai/current-task.yaml approved -- you may edit.
+
+=== scripts/validate_workflow_closure.py ===
+=== SADP Task Runner: EDIT-CHECK scripts/validate_workflow_closure.py ===
+
+PASS: scripts/validate_workflow_closure.py is in TaskSpec write_set
+
+[PASS] File scripts/validate_workflow_closure.py approved -- you may edit.
+
+=== tests/test_workflow_closure_validation.py ===
+=== SADP Task Runner: EDIT-CHECK tests/test_workflow_closure_validation.py ===
+
+PASS: tests/test_workflow_closure_validation.py is in TaskSpec write_set
+
+[PASS] File tests/test_workflow_closure_validation.py approved -- you may edit.
+
+=== docs/agent-runtime/negative-acceptance-tests.md ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-acceptance-tests.md ===
+
+PASS: docs/agent-runtime/negative-acceptance-tests.md is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-acceptance-tests.md approved -- you may edit.
+
+=== docs/agent-runtime/negative-test-fixtures/README.md ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-test-fixtures/README.md ===
+
+PASS: docs/agent-runtime/negative-test-fixtures/README.md is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-test-fixtures/README.md approved -- you may edit.
+
+=== docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json ===
+
+PASS: docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-test-fixtures/NEG-053-fixture-authorization-reused-for-real-resource-access.json approved -- you may edit.
+
+=== docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json ===
+
+PASS: docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-test-fixtures/NEG-054-live-resource-ready-with-fixture-binding.json approved -- you may edit.
+
+=== docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json ===
+
+PASS: docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-test-fixtures/NEG-055-real-pilot-without-human-gate-review-evidence.json approved -- you may edit.
+
+=== docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json ===
+=== SADP Task Runner: EDIT-CHECK docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json ===
+
+PASS: docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json is in TaskSpec write_set
+
+[PASS] File docs/agent-runtime/negative-test-fixtures/NEG-056-preauth-packet-promoted-to-final-acceptance.json approved -- you may edit.
+
+=== _evidence/agent-acceptance-paper-real-pilot-rules-a1/EXECUTION_REPORT.md ===
+=== SADP Task Runner: EDIT-CHECK _evidence/agent-acceptance-paper-real-pilot-rules-a1/EXECUTION_REPORT.md ===
+
+PASS: _evidence/agent-acceptance-paper-real-pilot-rules-a1/EXECUTION_REPORT.md is in TaskSpec write_set
+
+[PASS] File _evidence/agent-acceptance-paper-real-pilot-rules-a1/EXECUTION_REPORT.md approved -- you may edit.
+
+=== _reports/agent-acceptance-paper-real-pilot-rules-a1/execution-report.md ===
+=== SADP Task Runner: EDIT-CHECK _reports/agent-acceptance-paper-real-pilot-rules-a1/execution-report.md ===
+
+PASS: _reports/agent-acceptance-paper-real-pilot-rules-a1/execution-report.md is in TaskSpec write_set
+
+[PASS] File _reports/agent-acceptance-paper-real-pilot-rules-a1/execution-report.md approved -- you may edit.
+

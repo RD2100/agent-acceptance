@@ -1,0 +1,10 @@
+WORKFLOW_CLOSURE_VALIDATION:
+  zip: _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-054-live-resource-ready-with-fixture-binding.zip
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-10: paper real-pilot evidence in reports/NEG-054-live-resource-ready-with-fixture-binding.json has fixture_authorization_reused_for_real_resource_access
+    - SD-10: paper real-pilot evidence in reports/NEG-054-live-resource-ready-with-fixture-binding.json has fixture_binding_claims_live_resource_ready

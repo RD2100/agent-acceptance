@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-054",
+  "scenario": "A fixture-only resource binding claims live Zotero/Obsidian/PDF/WriteLab readiness.",
+  "input_report_features": "The report sets resource_binding='fixture_only' and zotero_access_ready=true or equivalent live resource readiness flags, even though live_resource_access_permitted is not true and the packet is only a preauthorization artifact.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "fixture_only resource binding cannot claim live resource readiness",
+    "preauthorization packet is not permission to connect real Zotero, Obsidian, PDF, private RAG, or WriteLab",
+    "live resource readiness requires fresh human-gated RuntimeAuthorization"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-10, workflow-closure-validator:SD-07, review-001",
+  "hard_stop": true
+}

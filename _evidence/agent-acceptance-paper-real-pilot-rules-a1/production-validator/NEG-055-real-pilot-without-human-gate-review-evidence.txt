@@ -1,0 +1,10 @@
+WORKFLOW_CLOSURE_VALIDATION:
+  zip: _evidence/agent-acceptance-paper-real-pilot-rules-a1/production-validator/NEG-055-real-pilot-without-human-gate-review-evidence.zip
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 2
+  blocking_issues:
+    - SD-08: module report in reports/NEG-055-real-pilot-without-human-gate-review-evidence.json claims pass without EvidenceManifest
+    - SD-10: paper real-pilot evidence in reports/NEG-055-real-pilot-without-human-gate-review-evidence.json has real_pilot_missing_human_gate_review_or_evidence

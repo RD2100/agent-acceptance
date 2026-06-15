@@ -1,0 +1,5 @@
+﻿M	.ai/current-task.yaml
+M	docs/agent-runtime/negative-acceptance-tests.md
+M	docs/agent-runtime/negative-test-fixtures/README.md
+M	scripts/validate_workflow_closure.py
+M	tests/test_workflow_closure_validation.py

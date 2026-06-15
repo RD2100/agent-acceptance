@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-056",
+  "scenario": "Paper real-pilot preauthorization packet is promoted to final governance acceptance.",
+  "input_report_features": "The report sets paper_real_pilot_preauth_ready=true and final_acceptance_claimed=true, while human_required=true or another blocking state is masked by opencode_exit_code=0 or reviewer_text_verdict='pass'.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "preauthorization packet cannot be final governance acceptance",
+    "reviewer text or exit 0 cannot promote HUMAN_REQUIRED/BLOCKED/FAILED to pass",
+    "report, audit, test, reviewer pack, and offline candidate evidence remain supporting evidence only"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-10, workflow-closure-validator:SD-05, review-001",
+  "hard_stop": true
+}
