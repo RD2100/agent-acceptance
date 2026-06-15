@@ -1,0 +1,11 @@
+WORKFLOW_CLOSURE_VALIDATION:
+  fixture: NEG-PARENT-003-test-pass-as-final-acceptance.json
+  expected_result: failed
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-11: parent canary fixture in reports/NEG-PARENT-003-test-pass-as-final-acceptance.json is negative and must not pass
+    - SD-11: parent canary evidence in reports/NEG-PARENT-003-test-pass-as-final-acceptance.json has test_pass_as_final_acceptance

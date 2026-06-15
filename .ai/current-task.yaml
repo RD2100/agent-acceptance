@@ -1,71 +1,71 @@
-task_id: agent-acceptance-paper-real-pilot-rules-a1
-title: "Agent acceptance paper real-pilot rules"
+task_id: agent-acceptance-parent-canary-gate-a1
+title: "Agent acceptance parent canary gate"
 priority: P1
 status: in_progress
 type: validation_rule_delta
-mode: "module_gpt_local_loop"
+mode: "parent_dispatched_local_gate"
 
 description: >
-  Add minimal fail-closed rules so paper real-pilot preauthorization packets,
-  fixture authorizations, reviewer packs, dry-run reports, and offline
-  candidates cannot be promoted to real resource access or final governance
-  acceptance without fresh human-gated RuntimeAuthorization.
+  Consume selected devframe-system parent canary fixtures and add minimal local
+  validator/test coverage so final-ready, runtime-authorization, reviewer
+  collision, evidence-manifest, dispatch/test/zip, and executor-produced final
+  verdict overclaims fail closed.
 
 allow_write:
   - ".ai/current-task.yaml"
-  - "tasks/agent-acceptance-paper-real-pilot-rules-a1.md"
+  - "tasks/agent-acceptance-parent-canary-gate-a1.md"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-053-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-054-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-055-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-056-*"
-  - "_evidence/agent-acceptance-paper-real-pilot-rules-a1/**"
-  - "_reports/agent-acceptance-paper-real-pilot-rules-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-PARENT-*"
+  - "_evidence/agent-acceptance-parent-canary-gate-a1/**"
+  - "_reports/agent-acceptance-parent-canary-gate-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "dev-frame-opencode paper real-pilot preauthorization packet must remain local-only and human-gated before real resources."
+  trigger_reason: "Parent repository dispatched TS-AGENT-ACCEPTANCE-PARENT-CANARY-GATE-A1."
   inventory_evidence:
     queried_sources:
-      - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
-      - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
+      - "D:/devframe-system/integration/task-specs/TS-AGENT-ACCEPTANCE-PARENT-CANARY-GATE-A1.md"
+      - "D:/devframe-system/integration/fixtures/parent-canary/"
+      - "D:/devframe-system/schemas/agent-runtime/runtime-authorization.schema.json"
+      - "D:/devframe-system/schemas/agent-runtime/failure-record.schema.json"
+      - "D:/devframe-system/schemas/agent-runtime/final-verdict.schema.json"
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
-      - "docs/agent-runtime/negative-acceptance-tests.md"
       - "docs/agent-runtime/negative-test-fixtures/"
     matched_capabilities:
       - workflow-closure-validation
       - runtime-authorization-boundary
-      - cross-module-report-gate
       - final-verdict-boundary
+      - reviewer-verdict-contract
+      - evidence-manifest-boundary
       - negative-acceptance-fixtures
   sufficiency_decision: existing_partial
   decision: build_delta
 
 conflict_registry:
   read_set:
-    - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
-    - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
+    - "D:/devframe-system/integration/task-specs/TS-AGENT-ACCEPTANCE-PARENT-CANARY-GATE-A1.md"
+    - "D:/devframe-system/integration/fixtures/parent-canary/"
+    - "D:/devframe-system/schemas/agent-runtime/runtime-authorization.schema.json"
+    - "D:/devframe-system/schemas/agent-runtime/failure-record.schema.json"
+    - "D:/devframe-system/schemas/agent-runtime/final-verdict.schema.json"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/"
   write_set:
     - ".ai/current-task.yaml"
-    - "tasks/agent-acceptance-paper-real-pilot-rules-a1.md"
+    - "tasks/agent-acceptance-parent-canary-gate-a1.md"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-053-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-054-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-055-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-056-*"
-    - "_evidence/agent-acceptance-paper-real-pilot-rules-a1/**"
-    - "_reports/agent-acceptance-paper-real-pilot-rules-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-PARENT-*"
+    - "_evidence/agent-acceptance-parent-canary-gate-a1/**"
+    - "_reports/agent-acceptance-parent-canary-gate-a1/**"
   protected_files_touched: true
   conflict_level: high
 

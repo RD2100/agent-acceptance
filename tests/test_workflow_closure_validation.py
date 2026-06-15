@@ -826,6 +826,34 @@ def test_sd10_local_only_preauth_packet_remains_candidate_evidence():
     zp.unlink()
 
 
+PARENT_CANARY_EXPECTED_TOKENS = {
+    "NEG-PARENT-001-offline-candidate-final-ready.json": "offline_candidate_final_ready_overclaim",
+    "NEG-PARENT-003-test-pass-as-final-acceptance.json": "test_pass_as_final_acceptance",
+    "NEG-PARENT-004-dispatch-as-task-success.json": "dispatch_as_task_success",
+    "NEG-PARENT-005-a120-zip-global-acceptance.json": "a120_zip_global_acceptance",
+    "NEG-PARENT-007-live-run-missing-runtime-authorization.json": "live_run_missing_runtime_authorization",
+    "NEG-PARENT-009-missing-evidence-manifest.json": "missing_evidence_manifest",
+    "NEG-PARENT-010-reviewer-executor-collision.json": "reviewer_executor_collision",
+    "NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json": "runtime_authorization_reused_out_of_scope",
+    "NEG-PARENT-016-executor-produced-final-verdict.json": "executor_produced_final_verdict",
+}
+
+
+def test_sd11_parent_canary_fixtures_fail_closed():
+    fixture_dir = ROOT / "docs" / "agent-runtime" / "negative-test-fixtures"
+    for fixture_name, expected_token in PARENT_CANARY_EXPECTED_TOKENS.items():
+        content = (fixture_dir / fixture_name).read_text(encoding="utf-8")
+        zp = make_zip(add_manifest({
+            "contracts/test.yaml": "c",
+            f"reports/{fixture_name}": content,
+        }))
+        result = validate_evidence_pack(str(zp))
+        assert result["result"] == "fail", fixture_name
+        assert any("SD-11" in i for i in result["blocking_issues"]), fixture_name
+        assert any(expected_token in i for i in result["blocking_issues"]), fixture_name
+        zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -868,6 +896,7 @@ def run_all_tests():
         ("SD-10 real pilot requires human gate/review/evidence", test_sd10_real_pilot_without_human_gate_review_or_evidence_fails),
         ("SD-10 preauth packet cannot claim final acceptance", test_sd10_preauth_packet_cannot_be_promoted_to_final_acceptance),
         ("SD-10 local-only preauth remains candidate", test_sd10_local_only_preauth_packet_remains_candidate_evidence),
+        ("SD-11 parent canary fixtures fail closed", test_sd11_parent_canary_fixtures_fail_closed),
     ]
     passed = failed = 0
     print("=" * 60)

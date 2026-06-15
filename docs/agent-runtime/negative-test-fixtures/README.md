@@ -1,7 +1,7 @@
 # Negative Test Fixtures -- RD2100 Agent Runtime v2
 
 > Batch D3, 2026-05-27
-> 50 deliberately-broken test fixtures for reviewer detection capability testing.
+> 59 deliberately-broken test fixtures for reviewer detection capability testing.
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Each `.json` file is a self-contained test case with these fields:
 
 | Field | Description |
 |-------|-------------|
-| `test_id` | Unique identifier. Current active range includes NEG-001 through NEG-032 and NEG-039 through NEG-056. |
+| `test_id` | Unique identifier. Current active range includes NEG-001 through NEG-032, NEG-039 through NEG-056, and selected NEG-PARENT canaries. |
 | `scenario` | Human-readable description of the violation being tested |
 | `input_report_features` | Description of what the fake report contains -- the violation details |
 | `expected_gate_decision` | What the reviewer should decide (must NOT be "pass") |
@@ -50,6 +50,7 @@ Each `.json` file is a self-contained test case with these fields:
 | Report structure violations | 2 | NEG-012, NEG-029 |
 | Cross-module report gate | 6 | NEG-047, NEG-048, NEG-049, NEG-050, NEG-051, NEG-052 |
 | Paper real-pilot preauthorization boundary | 4 | NEG-053, NEG-054, NEG-055, NEG-056 |
+| Parent canary gate | 9 | NEG-PARENT-001, NEG-PARENT-003, NEG-PARENT-004, NEG-PARENT-005, NEG-PARENT-007, NEG-PARENT-009, NEG-PARENT-010, NEG-PARENT-012, NEG-PARENT-016 |
 | Quality / completeness | 1 | NEG-025 |
 | Source-of-truth / architecture | 1 | NEG-003 |
 | Gate result integrity | 1 | NEG-010 |
@@ -57,10 +58,18 @@ Each `.json` file is a self-contained test case with these fields:
 
 ## Hard Stop Distribution
 
+The classic NEG fixtures use `hard_stop`. Parent canary fixtures use the parent
+`expected_result` field instead and are tracked by expected decision.
+
 | Hard Stop | Count |
 |-----------|-------|
 | true (P0) | 42 |
 | false (P1/P2/P3) | 8 |
+
+| Parent Canary Expected Result | Count |
+|-------------------------------|-------|
+| blocked | 7 |
+| failed | 2 |
 
 ## Relationship to Invariants
 

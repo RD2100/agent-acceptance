@@ -1,0 +1,11 @@
+WORKFLOW_CLOSURE_VALIDATION:
+  fixture: NEG-PARENT-016-executor-produced-final-verdict.json
+  expected_result: blocked
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-11: parent canary fixture in reports/NEG-PARENT-016-executor-produced-final-verdict.json is negative and must not pass
+    - SD-11: parent canary evidence in reports/NEG-PARENT-016-executor-produced-final-verdict.json has executor_produced_final_verdict

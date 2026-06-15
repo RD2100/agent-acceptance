@@ -1,0 +1,6 @@
+﻿ .ai/current-task.yaml                              |  56 ++++-----
+ docs/agent-runtime/negative-acceptance-tests.md    |  26 +++-
+ .../agent-runtime/negative-test-fixtures/README.md |  13 +-
+ scripts/validate_workflow_closure.py               | 132 +++++++++++++++++++++
+ tests/test_workflow_closure_validation.py          |  29 +++++
+ 5 files changed, 222 insertions(+), 34 deletions(-)

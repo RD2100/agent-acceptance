@@ -1,0 +1,32 @@
+﻿## codex/paper-archive-final-verdict-boundary
+ M .ai/current-task.yaml
+ M docs/agent-runtime/negative-acceptance-tests.md
+ M docs/agent-runtime/negative-test-fixtures/README.md
+ M scripts/validate_workflow_closure.py
+ M tests/test_workflow_closure_validation.py
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/diff-stat.txt
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/diff.patch
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/evidence-agent-acceptance-cross-module-intake-smoke-a1.zip
+?? _evidence/agent-acceptance-cross-module-intake-smoke-a1/git-show-5325dbca129d576fc961971dbf7babc570fc673d.txt
+?? _evidence/agent-acceptance-minimal-rule-center-a1/TASKSPEC_STATUS.md
+?? _evidence/agent-acceptance-minimal-rule-center-a1/changed-files/
+?? _evidence/agent-acceptance-minimal-rule-center-a1/commands/
+?? _evidence/agent-acceptance-minimal-rule-center-a1/diff-stat.txt
+?? _evidence/agent-acceptance-minimal-rule-center-a1/diff.patch
+?? _evidence/agent-acceptance-minimal-rule-center-a1/evidence-agent-acceptance-rule-center-a1-r2.zip
+?? _evidence/agent-acceptance-minimal-rule-center-a1/evidence-agent-acceptance-rule-center-a1.zip
+?? _evidence/agent-acceptance-minimal-rule-center-a1/git-show-1ae113875dd87b49322c12b708129b71c13d6882.txt
+?? _evidence/agent-acceptance-paper-real-pilot-rules-a1/evidence-agent-acceptance-paper-real-pilot-rules-a1.zip
+?? _evidence/agent-acceptance-paper-real-pilot-rules-a1/git-show-fcb5ea837f99614e233622e3cd8e91c8f05327ff.txt
+?? _evidence/agent-acceptance-paper-real-pilot-rules-a1/gpt-review-text.txt
+?? _evidence/agent-acceptance-parent-canary-gate-a1/
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-001-offline-candidate-final-ready.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-003-test-pass-as-final-acceptance.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-004-dispatch-as-task-success.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-005-a120-zip-global-acceptance.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-007-live-run-missing-runtime-authorization.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-009-missing-evidence-manifest.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-010-reviewer-executor-collision.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json
+?? docs/agent-runtime/negative-test-fixtures/NEG-PARENT-016-executor-produced-final-verdict.json
+?? tasks/agent-acceptance-parent-canary-gate-a1.md

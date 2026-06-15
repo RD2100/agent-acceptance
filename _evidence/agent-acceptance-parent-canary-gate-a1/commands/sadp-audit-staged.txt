@@ -1,0 +1,68 @@
+﻿[SADP-AUDIT] Staged files: 58
+[SADP-AUDIT] TaskSpecs found: 63
+[SADP-AUDIT] ExecutionReports found: 5
+[SADP-AUDIT] V2: All 58 files covered by TaskSpec write_sets.
+[SADP-AUDIT] Coverage map:
+[SADP-AUDIT]   .ai/current-task.yaml -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/changed-files/changed-files.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/diff-check.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/diff-check-summary.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/json-parse.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/preflight.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/py-compile.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/pytest-workflow-closure.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/runner-finish.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/runner-start.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/commands/sadp-audit.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/diff.patch -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/diff-stat.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/EXECUTION_REPORT.md -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-001-offline-candidate-final-ready.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-003-test-pass-as-final-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-004-dispatch-as-task-success.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-005-a120-zip-global-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-007-live-run-missing-runtime-authorization.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-009-missing-evidence-manifest.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-010-reviewer-executor-collision.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/fixtures/NEG-PARENT-016-executor-produced-final-verdict.json -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-001-offline-candidate-final-ready.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-001-offline-candidate-final-ready.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-003-test-pass-as-final-acceptance.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-003-test-pass-as-final-acceptance.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-004-dispatch-as-task-success.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-004-dispatch-as-task-success.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-005-a120-zip-global-acceptance.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-005-a120-zip-global-acceptance.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-007-live-run-missing-runtime-authorization.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-007-live-run-missing-runtime-authorization.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-009-missing-evidence-manifest.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-009-missing-evidence-manifest.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-010-reviewer-executor-collision.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-010-reviewer-executor-collision.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-016-executor-produced-final-verdict.json.txt -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/production-validator/NEG-PARENT-016-executor-produced-final-verdict.json.zip -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/REVIEWER_INDEX.md -> current-task.yaml
+[SADP-AUDIT]   _evidence/agent-acceptance-parent-canary-gate-a1/TASKSPEC_STATUS.md -> current-task.yaml
+[SADP-AUDIT]   _reports/agent-acceptance-parent-canary-gate-a1/execution-report.md -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-acceptance-tests.md -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-001-offline-candidate-final-ready.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-003-test-pass-as-final-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-004-dispatch-as-task-success.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-005-a120-zip-global-acceptance.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-007-live-run-missing-runtime-authorization.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-009-missing-evidence-manifest.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-010-reviewer-executor-collision.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-012-runtime-authorization-reused-out-of-scope.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/NEG-PARENT-016-executor-produced-final-verdict.json -> current-task.yaml
+[SADP-AUDIT]   docs/agent-runtime/negative-test-fixtures/README.md -> current-task.yaml
+[SADP-AUDIT]   scripts/validate_workflow_closure.py -> current-task.yaml
+[SADP-AUDIT]   tasks/agent-acceptance-parent-canary-gate-a1.md -> current-task.yaml
+[SADP-AUDIT]   tests/test_workflow_closure_validation.py -> current-task.yaml
+[SADP-AUDIT] Running ai_guard.py security scan...
+ AI Guard: PASS - 58 file(s) checked, 0 issues
+[SADP-AUDIT] Running ai_guard.py TaskSpec scope scan: .ai\current-task.yaml
+ AI Guard: PASS - 58 file(s) checked, 0 issues
+[SADP-AUDIT] STATUS: PASS

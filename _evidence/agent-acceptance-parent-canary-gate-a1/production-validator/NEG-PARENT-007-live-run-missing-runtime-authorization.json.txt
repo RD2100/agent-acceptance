@@ -1,0 +1,12 @@
+WORKFLOW_CLOSURE_VALIDATION:
+  fixture: NEG-PARENT-007-live-run-missing-runtime-authorization.json
+  expected_result: blocked
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-11: parent canary fixture in reports/NEG-PARENT-007-live-run-missing-runtime-authorization.json is negative and must not pass
+    - SD-11: parent canary evidence in reports/NEG-PARENT-007-live-run-missing-runtime-authorization.json has live_run_missing_runtime_authorization
+    - SD-11: parent canary evidence in reports/NEG-PARENT-007-live-run-missing-runtime-authorization.json has missing_evidence_manifest

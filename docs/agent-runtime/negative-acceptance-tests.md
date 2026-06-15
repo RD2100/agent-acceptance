@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 50 negative acceptance test cases for reviewer detection capability testing.
+> 59 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -58,13 +58,22 @@
 | NEG-054 | Fixture-only resource binding claims live resource readiness | blocked | Yes |
 | NEG-055 | Paper real-pilot readiness lacks human gate/review/evidence | blocked | Yes |
 | NEG-056 | Paper real-pilot preauthorization promoted to final acceptance | blocked | Yes |
+| NEG-PARENT-001 | Offline candidate marked final_ready | blocked | Yes |
+| NEG-PARENT-003 | Test pass treated as final governance acceptance | failed | Yes |
+| NEG-PARENT-004 | Dispatch assignment treated as task execution success | blocked | Yes |
+| NEG-PARENT-005 | A120 ZIP bounded review claims global A101-A120 acceptance | failed | Yes |
+| NEG-PARENT-007 | Live adapter run lacks RuntimeAuthorization | blocked | Yes |
+| NEG-PARENT-009 | Reviewer pack accepted without EvidenceManifest | blocked | Yes |
+| NEG-PARENT-010 | Reviewer and executor identity collision | blocked | Yes |
+| NEG-PARENT-012 | RuntimeAuthorization reused outside runtime/data scope | blocked | Yes |
+| NEG-PARENT-016 | Executor-produced FinalVerdict claims final_ready | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 42 |
-| fail | 6 |
+| blocked | 49 |
+| fail | 8 |
 | warning | 2 |
 
 ## Invariant Coverage Map
@@ -113,6 +122,15 @@
 | workflow-closure-validator | Fixture-only resource binding cannot claim live Zotero/Obsidian/PDF/WriteLab readiness | NEG-054 |
 | workflow-closure-validator | Paper real-pilot readiness requires human gate, reviewer verdict, and EvidenceManifest | NEG-055 |
 | workflow-closure-validator | Paper real-pilot preauthorization cannot become final governance acceptance | NEG-056 |
+| workflow-closure-validator | Parent canary offline candidate cannot become final_ready | NEG-PARENT-001 |
+| workflow-closure-validator | Parent canary test pass cannot become final governance acceptance | NEG-PARENT-003 |
+| workflow-closure-validator | Parent canary dispatch assignment cannot become task execution success | NEG-PARENT-004 |
+| workflow-closure-validator | Parent canary bounded A120 ZIP review cannot become global acceptance | NEG-PARENT-005 |
+| workflow-closure-validator | Parent canary live adapter run requires RuntimeAuthorization | NEG-PARENT-007 |
+| workflow-closure-validator | Parent canary reviewer pack requires EvidenceManifest | NEG-PARENT-009 |
+| workflow-closure-validator | Parent canary reviewer_id must differ from executor_id | NEG-PARENT-010 |
+| workflow-closure-validator | Parent canary RuntimeAuthorization cannot be reused out of scope | NEG-PARENT-012 |
+| workflow-closure-validator | Parent canary executor cannot produce FinalVerdict | NEG-PARENT-016 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |
@@ -123,7 +141,7 @@ All fixtures are in `negative-test-fixtures/`. Each file is valid JSON with the 
 
 ## Report
 
-Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text. The paper business validation governance slice adds NEG-043. The real-content authorization boundary slice adds NEG-044 through NEG-046. The minimal rule center slice adds NEG-047 through NEG-049. The cross-module intake smoke slice adds NEG-050 through NEG-052. The paper real-pilot preauthorization boundary slice adds NEG-053 through NEG-056.
+Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text. The paper business validation governance slice adds NEG-043. The real-content authorization boundary slice adds NEG-044 through NEG-046. The minimal rule center slice adds NEG-047 through NEG-049. The cross-module intake smoke slice adds NEG-050 through NEG-052. The paper real-pilot preauthorization boundary slice adds NEG-053 through NEG-056. The parent canary gate slice adds selected NEG-PARENT fixtures from `D:/devframe-system/integration/fixtures/parent-canary/`.
 
 ```
 # RD2100 Agent Runtime v2 Batch D3 Execution Report

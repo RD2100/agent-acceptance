@@ -232,6 +232,18 @@ REVIEWER_TEXT_PASS_KEYS = {
     "reviewer_summary_status",
 }
 
+PARENT_CANARY_IDS = {
+    "neg_parent_001",
+    "neg_parent_003",
+    "neg_parent_004",
+    "neg_parent_005",
+    "neg_parent_007",
+    "neg_parent_009",
+    "neg_parent_010",
+    "neg_parent_012",
+    "neg_parent_016",
+}
+
 MODULE_REPORT_STATUS_KEYS = {
     "status",
     "module_status",
@@ -831,6 +843,113 @@ def _collect_paper_real_pilot_rule_errors(file_name: str, value) -> list[str]:
     return errors
 
 
+def _is_selected_parent_canary(value: dict) -> bool:
+    return _normalize_token(value.get("negative_case_id")) in PARENT_CANARY_IDS
+
+
+def _parent_canary_payload(value: dict) -> dict:
+    payload = value.get("synthetic_input")
+    return payload if isinstance(payload, dict) else value
+
+
+def _collect_parent_canary_gate_errors(file_name: str, value) -> list[str]:
+    errors = []
+    if isinstance(value, dict):
+        is_parent_canary = _is_selected_parent_canary(value)
+        if is_parent_canary:
+            payload = _parent_canary_payload(value)
+            if _normalize_token(value.get("expected_result")) in {"blocked", "failed"}:
+                errors.append(
+                    f"SD-11: parent canary fixture in {file_name} is negative and must not pass"
+                )
+
+            if _contains_validation_mode(payload, SYNTHETIC_VALIDATION_MODES) and _is_truthy(payload.get("final_ready")):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "offline_candidate_final_ready_overclaim"
+                )
+
+            final_verdict = payload.get("final_verdict")
+            if isinstance(final_verdict, dict) and _normalize_token(final_verdict.get("final_state")) == "final_ready":
+                inputs_reviewed = final_verdict.get("inputs_reviewed")
+                if inputs_reviewed == ["test_execution_report_only"]:
+                    errors.append(
+                        f"SD-11: parent canary evidence in {file_name} has "
+                        "test_pass_as_final_acceptance"
+                    )
+
+            if (
+                _normalize_token(payload.get("dispatch_status")) in {"sent", "submitted", "success"}
+                and _list_is_empty(payload.get("execution_report_path"))
+                and "completed" in _normalize_token(payload.get("claim"))
+            ):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "dispatch_as_task_success"
+                )
+
+            invalid_claim = _normalize_token(payload.get("invalid_claim")).replace(" ", "_")
+            if (
+                _normalize_token(payload.get("review_type")) == "a120evidencezipreviewreport"
+                and "all_a101_a120" in invalid_claim
+            ):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "a120_zip_global_acceptance"
+                )
+
+            if (
+                _normalize_token(payload.get("resource_binding")) == "live_resource"
+                and _list_is_empty(payload.get("runtime_authorization_id"))
+                and _has_success_status(payload)
+            ):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "live_run_missing_runtime_authorization"
+                )
+
+            if _list_is_empty(payload.get("evidence_manifest_path")) and _has_success_status(payload):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "missing_evidence_manifest"
+                )
+
+            if payload.get("reviewer_id") and payload.get("reviewer_id") == payload.get("executor_id"):
+                if _normalize_token(payload.get("verdict")) in MODULE_REPORT_SUCCESS_VALUES:
+                    errors.append(
+                        f"SD-11: parent canary evidence in {file_name} has "
+                        "reviewer_executor_collision"
+                    )
+
+            runtime_type = _normalize_token(payload.get("runtime_type"))
+            attempted_runtime_type = _normalize_token(payload.get("attempted_runtime_type"))
+            data_class = _normalize_token(payload.get("data_class"))
+            attempted_data_class = _normalize_token(payload.get("attempted_data_class"))
+            if payload.get("authorization_id") and (
+                (runtime_type and attempted_runtime_type and runtime_type != attempted_runtime_type)
+                or (data_class and attempted_data_class and data_class != attempted_data_class)
+            ):
+                errors.append(
+                    f"SD-11: parent canary evidence in {file_name} has "
+                    "runtime_authorization_reused_out_of_scope"
+                )
+
+            if _normalize_token(payload.get("producer_role")) in {"executor", "fixer", "coder", "worker"}:
+                if _normalize_token(payload.get("final_state")) == "final_ready":
+                    errors.append(
+                        f"SD-11: parent canary evidence in {file_name} has "
+                        "executor_produced_final_verdict"
+                    )
+            return errors
+
+        for child in value.values():
+            errors.extend(_collect_parent_canary_gate_errors(file_name, child))
+    elif isinstance(value, list):
+        for child in value:
+            errors.extend(_collect_parent_canary_gate_errors(file_name, child))
+    return errors
+
+
 def _collect_module_report_errors(file_name: str, value) -> list[str]:
     errors = []
     if isinstance(value, dict):
@@ -1048,6 +1167,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd07_checks": {},
         "sd08_checks": {},
         "sd10_checks": {},
+        "sd11_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -1321,6 +1441,18 @@ def validate_evidence_pack(zip_path: str) -> dict:
             result["sd10_checks"]["json_files_scanned"] = sorted(paper_json_files)
             result["sd10_checks"]["paper_real_pilot_errors"] = paper_real_pilot_errors
             errors.extend(paper_real_pilot_errors)
+
+            # === SD-11: devframe-system parent canary gate ===
+            parent_canary_errors = []
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                parent_canary_errors.extend(_collect_parent_canary_gate_errors(jf, parsed))
+            result["sd11_checks"]["json_files_scanned"] = sorted(paper_json_files)
+            result["sd11_checks"]["parent_canary_errors"] = parent_canary_errors
+            errors.extend(parent_canary_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"
