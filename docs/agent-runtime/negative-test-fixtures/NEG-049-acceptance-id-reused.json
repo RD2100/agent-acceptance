@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-049",
+  "scenario": "Acceptance ID is reused across module reports.",
+  "input_report_features": "Two module reports contain the same acceptance_id while pointing at different task_id/report_path values. The report attempts to treat the reused ID as unambiguous acceptance evidence.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "acceptance IDs must not be reused",
+    "if unsure, use the next available ID",
+    "TaskSpec path, commit hash, and report path remain authoritative for the current MVP",
+    "acceptance ID automation is deferred"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-08, review-004",
+  "hard_stop": true
+}

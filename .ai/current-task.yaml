@@ -1,102 +1,73 @@
-task_id: paper-real-content-runtime-authorization-boundary-a1
-title: "Real content RuntimeAuthorization boundary"
-priority: P0
+task_id: agent-acceptance-minimal-rule-center-a1
+title: "Agent acceptance minimal rule center"
+priority: P1
 status: self_verified
-type: governance_hardening
+type: governance_minimal_rule_center
 mode: "direct"
 
 description: >
-  Extend workflow closure validation so real paper content, live WriteLab,
-  and real-content pilot evidence cannot pass without fresh scoped
-  RuntimeAuthorization, and synthetic/offline candidates cannot authorize
-  live execution.
+  Harden agent-acceptance as a minimal rule center for devframe-system:
+  preserve final-verdict, HUMAN_REQUIRED/BLOCKED, RuntimeAuthorization,
+  cross-module report, reviewer verdict, and acceptance ID boundaries without
+  adding runtime orchestration or signing/revoke lifecycle systems.
 
 allow_write:
-  - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
+  - "tasks/agent-acceptance-minimal-rule-center-a1.md"
   - ".ai/current-task.yaml"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
-  - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
-  - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
-  - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
-
-write_set:
-  - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
-  - ".ai/current-task.yaml"
-  - "scripts/validate_workflow_closure.py"
-  - "tests/test_workflow_closure_validation.py"
-  - "docs/agent-runtime/negative-acceptance-tests.md"
-  - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
-  - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
-  - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
-  - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-047-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-048-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-049-*"
+  - "schemas/agent-runtime/review.schema.json"
+  - "schemas/agent-runtime/gate-result.schema.json"
+  - "_evidence/agent-acceptance-minimal-rule-center-a1/**"
+  - "_reports/agent-acceptance-minimal-rule-center-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "P0 fake-green risk: real-content/live WriteLab evidence bypasses RuntimeAuthorization"
+  trigger_reason: "agent-acceptance minimal rule center hardening"
   inventory_evidence:
     queried_sources:
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
-      - "docs/agent-runtime/negative-acceptance-tests.md"
+      - "schemas/agent-runtime/review.schema.json"
+      - "schemas/agent-runtime/gate-result.schema.json"
       - "docs/agent-runtime/negative-test-fixtures/"
-      - "tasks/paper-business-validation-governance-a1.md"
     matched_capabilities:
       - workflow-closure-validation
-      - runtime-authorization-boundary
       - final-verdict-boundary
+      - runtime-authorization-boundary
+      - reviewer-verdict-contract
+      - cross-module-report-gate
       - negative-acceptance-fixtures
-    compared_against_request:
-      - "real paper content requires fresh RuntimeAuthorization"
-      - "live WriteLab requires a human gate"
-      - "synthetic/offline evidence cannot authorize live execution"
-      - "business validation report remains candidate evidence only"
-  rules_checked: [core-007, review-001, review-002, review-003, sec-001]
-  lessons_checked: [LL-no-fake-green, LL-independent-review-evidence, LL-sensitive-input-redaction]
   sufficiency_decision: existing_partial
   decision: build_delta
-  delta_justification: "SD-06 covers business-validation final-verdict promotion, but not real-content/live RuntimeAuthorization freshness, scope, human gate, or redaction requirements."
 
 conflict_registry:
   read_set:
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
-    - "docs/agent-runtime/negative-acceptance-tests.md"
+    - "schemas/agent-runtime/"
     - "docs/agent-runtime/negative-test-fixtures/"
-    - "tasks/paper-business-validation-governance-a1.md"
   write_set:
-    - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
+    - "tasks/agent-acceptance-minimal-rule-center-a1.md"
     - ".ai/current-task.yaml"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-044-real-content-pilot-without-runtime-authorization.json"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-045-live-writelab-without-human-gate.json"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-046-synthetic-offline-authorizes-live-execution.json"
-    - "_evidence/paper-real-content-runtime-authorization-boundary-a1/**"
-    - "_evidence/PAPER-REAL-CONTENT-RUNTIME-AUTHORIZATION-BOUNDARY-A1/**"
-    - "_reports/paper-real-content-runtime-authorization-boundary-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-047-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-048-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-049-*"
+    - "schemas/agent-runtime/review.schema.json"
+    - "schemas/agent-runtime/gate-result.schema.json"
+    - "_evidence/agent-acceptance-minimal-rule-center-a1/**"
+    - "_reports/agent-acceptance-minimal-rule-center-a1/**"
   protected_files_touched: true
   conflict_level: high
-
-acceptance_criteria:
-  - "validation_mode=real_content_pilot, real_content, or live_writelab without fresh scoped RuntimeAuthorization fails closed"
-  - "live_writelab_attempted=true or live_writelab_executed=true without non-empty human_gate_ref fails closed"
-  - "real_paper_content_used=true requires authorized_sensitive_fields, redaction_required=true, and non-expired expires_at"
-  - "runtime_authorization_required_for_real_content=false fails closed"
-  - "validation_mode=synthetic_offline combined with live/real-content execution fields fails closed"
-  - "Synthetic/offline report artifacts cannot authorize live execution or final governance acceptance"
-  - "Narrow workflow closure validation tests pass"
-  - "No _archive/** path is modified"
 
 external_runtime_execution_authorized: false
 live_refresh_authorized: false

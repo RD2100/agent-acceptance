@@ -3,15 +3,40 @@
   "title": "Review",
   "description": "Machine-readable independent reviewer verdict for an @go run.",
   "type": "object",
-  "required": [
-    "reviewer_role",
-    "reviewer_id",
-    "executor_id",
-    "verdict",
-    "reviewed_inputs",
-    "findings"
+  "anyOf": [
+    {
+      "required": [
+        "reviewer_role",
+        "reviewer_id",
+        "executor_id",
+        "verdict",
+        "reviewed_inputs",
+        "findings"
+      ]
+    },
+    {
+      "required": [
+        "schema_version",
+        "reviewer_role",
+        "reviewer_id",
+        "executor_id",
+        "task_id",
+        "verdict",
+        "confidence",
+        "blocking_findings",
+        "checked_artifacts",
+        "tests_reviewed",
+        "final_acceptance_claimed",
+        "human_required"
+      ]
+    }
   ],
   "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "review-verdict.v1",
+      "description": "Stable machine-readable review verdict schema version."
+    },
     "reviewer_role": {
       "type": "string",
       "not": { "enum": ["executor", "fixer", "coder"] },
@@ -32,10 +57,75 @@
       "minLength": 1,
       "description": "Executor/fixer session identifier."
     },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Task identifier being reviewed."
+    },
     "verdict": {
       "type": "string",
-      "enum": ["pass", "blocked", "fail", "escalate"],
+      "enum": ["pass", "blocked", "fail", "human_required", "escalate"],
       "description": "Reviewer verdict."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"],
+      "description": "Reviewer confidence in the verdict."
+    },
+    "blocking_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "title", "evidence_path", "required_next_action"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "title": { "type": "string", "minLength": 1 },
+          "evidence_path": { "type": "string", "minLength": 1 },
+          "required_next_action": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "description": "Open findings that block a pass verdict."
+    },
+    "checked_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "status"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["checked", "missing", "invalid", "skipped"] }
+        },
+        "additionalProperties": false
+      },
+      "description": "Artifacts inspected by the reviewer."
+    },
+    "tests_reviewed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "result"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1 },
+          "result": { "type": "string", "enum": ["passed", "failed", "blocked", "not_run"] }
+        },
+        "additionalProperties": false
+      },
+      "description": "Test commands and results reviewed by the reviewer."
+    },
+    "final_acceptance_claimed": {
+      "type": "boolean",
+      "description": "Whether this review attempts to claim final product/governance acceptance."
+    },
+    "human_required": {
+      "type": "boolean",
+      "description": "Whether the review outcome requires human action."
+    },
+    "independent_final_acceptance_record": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional independent record authorizing final acceptance."
     },
     "reviewed_inputs": {
       "type": "array",
@@ -69,5 +159,28 @@
       "description": "Reviewer findings."
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "verdict": { "const": "pass" } },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": {
+          "blocking_findings": { "maxItems": 0 },
+          "human_required": { "const": false }
+        },
+        "anyOf": [
+          {
+            "properties": { "final_acceptance_claimed": { "const": false } },
+            "required": ["final_acceptance_claimed"]
+          },
+          {
+            "required": ["independent_final_acceptance_record"]
+          }
+        ]
+      }
+    }
+  ],
   "additionalProperties": false
 }

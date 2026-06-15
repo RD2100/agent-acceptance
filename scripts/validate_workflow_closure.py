@@ -170,6 +170,42 @@ LIVE_AUTHORIZATION_KEYS = {
     "live_writelab_authorized",
 }
 
+MODULE_REPORT_STATUS_KEYS = {
+    "status",
+    "module_status",
+    "gate_status",
+}
+
+MODULE_REPORT_SUCCESS_VALUES = SUCCESS_VALUES | {"ok"}
+
+MODULE_REPORT_REQUIRED_KEYS = {
+    "module",
+    "task_id",
+    "status",
+    "changed_files",
+    "tests_run",
+    "known_gaps",
+    "reviewer_index",
+}
+
+EVIDENCE_MANIFEST_KEYS = {
+    "evidence_manifest",
+    "evidence_manifest_path",
+    "evidence_manifest_ref",
+}
+
+INDEPENDENT_REVIEWER_VERDICT_KEYS = {
+    "independent_reviewer_verdict",
+    "review_verdict",
+    "reviewer_verdict",
+}
+
+FINAL_ACCEPTANCE_RECORD_KEYS = {
+    "independent_final_acceptance_record",
+    "final_acceptance_record",
+    "authorized_final_acceptance_record",
+}
+
 
 def is_governance_file(path: str) -> bool:
     return any(p in path for p in GOVERNANCE_PATTERNS)
@@ -365,6 +401,43 @@ def _has_non_empty_key(value, keys: set[str]) -> bool:
     return False
 
 
+def _has_success_status(value) -> bool:
+    if not isinstance(value, dict):
+        return False
+    for key in MODULE_REPORT_STATUS_KEYS:
+        if _normalize_token(value.get(key)) in MODULE_REPORT_SUCCESS_VALUES:
+            return True
+    return False
+
+
+def _looks_like_module_report(value: dict) -> bool:
+    if _normalize_token(value.get("schema_version")) == "module_report.v1":
+        return True
+    if value.get("report_type") == "module_report":
+        return True
+    return len(MODULE_REPORT_REQUIRED_KEYS.intersection(value.keys())) >= 4
+
+
+def _list_is_empty(value) -> bool:
+    return not isinstance(value, list) or len(value) == 0
+
+
+def _known_gaps_include_blocker(value: dict) -> bool:
+    known_gaps = value.get("known_gaps")
+    if not isinstance(known_gaps, list):
+        return False
+    blocker_tokens = ("blocker", "blocking", "human_required", "p0", "p1")
+    for gap in known_gaps:
+        if isinstance(gap, str) and any(token in gap.lower() for token in blocker_tokens):
+            return True
+        if isinstance(gap, dict):
+            status = _normalize_token(gap.get("status"))
+            severity = _normalize_token(gap.get("severity"))
+            if status in {"blocked", "blocking", "human_required"} or severity in {"p0", "p1"}:
+                return True
+    return False
+
+
 def _contains_validation_mode(value, modes: set[str]) -> bool:
     return any(
         key in VALIDATION_MODE_KEYS and _normalize_token(child) in modes
@@ -488,6 +561,162 @@ def _collect_real_content_authorization_errors(file_name: str, value) -> list[st
     return errors
 
 
+def _collect_module_report_errors(file_name: str, value) -> list[str]:
+    errors = []
+    if isinstance(value, dict):
+        if _looks_like_module_report(value):
+            missing = sorted(k for k in MODULE_REPORT_REQUIRED_KEYS if k not in value)
+            if missing:
+                errors.append(
+                    f"SD-08: module report in {file_name} missing required fields: {missing}"
+                )
+
+            if _has_success_status(value):
+                if _list_is_empty(value.get("tests_run")):
+                    errors.append(
+                        f"SD-08: module report in {file_name} claims pass without tests_run"
+                    )
+                if not _has_non_empty_key(value, {"reviewer_index"}):
+                    errors.append(
+                        f"SD-08: module report in {file_name} claims pass without reviewer_index"
+                    )
+                if not _has_non_empty_key(value, EVIDENCE_MANIFEST_KEYS):
+                    errors.append(
+                        f"SD-08: module report in {file_name} claims pass without EvidenceManifest"
+                    )
+                if _known_gaps_include_blocker(value):
+                    errors.append(
+                        f"SD-08: module report in {file_name} claims pass while known_gaps contain blockers"
+                    )
+
+            if _is_truthy(value.get("final_acceptance_claimed")):
+                if not _has_non_empty_key(value, INDEPENDENT_REVIEWER_VERDICT_KEYS):
+                    errors.append(
+                        f"SD-08: module report in {file_name} claims final acceptance "
+                        "without independent reviewer verdict"
+                    )
+
+            if _is_truthy(value.get("external_runtime_used")):
+                has_authorization, authorization_problems = _has_fresh_scoped_runtime_authorization(value)
+                if not has_authorization:
+                    errors.append(
+                        f"SD-08: module report in {file_name} used external runtime without "
+                        f"fresh scoped RuntimeAuthorization ({'; '.join(authorization_problems)})"
+                    )
+
+        for child in value.values():
+            errors.extend(_collect_module_report_errors(file_name, child))
+    elif isinstance(value, list):
+        for child in value:
+            errors.extend(_collect_module_report_errors(file_name, child))
+    return errors
+
+
+def _looks_like_review_verdict(value: dict) -> bool:
+    if value.get("schema_version") == "review-verdict.v1":
+        return True
+    return {"reviewer_role", "reviewer_id", "executor_id", "verdict"}.issubset(value.keys())
+
+
+def _open_blocking_findings(value: dict) -> list[dict]:
+    findings = []
+    for key in ("blocking_findings", "findings"):
+        items = value.get(key)
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            severity = _normalize_token(item.get("severity"))
+            status = _normalize_token(item.get("status"))
+            if key == "blocking_findings" or (
+                severity in {"p0", "p1"} and status not in {"resolved", "false_positive"}
+            ):
+                findings.append(item)
+    return findings
+
+
+def _collect_review_verdict_errors(file_name: str, value) -> list[str]:
+    errors = []
+    if isinstance(value, dict):
+        if _looks_like_review_verdict(value):
+            required = {
+                "schema_version",
+                "reviewer_role",
+                "reviewer_id",
+                "executor_id",
+                "task_id",
+                "verdict",
+                "confidence",
+                "blocking_findings",
+                "checked_artifacts",
+                "tests_reviewed",
+                "final_acceptance_claimed",
+                "human_required",
+            }
+            missing = sorted(k for k in required if k not in value)
+            if missing:
+                errors.append(
+                    f"SD-08: review verdict in {file_name} missing machine-readable fields: {missing}"
+                )
+
+            if _normalize_token(value.get("verdict")) == "pass":
+                if value.get("reviewer_id") == value.get("executor_id"):
+                    errors.append(
+                        f"SD-08: review verdict in {file_name} has reviewer_id == executor_id with pass"
+                    )
+                if _open_blocking_findings(value):
+                    errors.append(
+                        f"SD-08: review verdict in {file_name} claims pass with blocking findings"
+                    )
+                if _is_truthy(value.get("human_required")):
+                    errors.append(
+                        f"SD-08: review verdict in {file_name} claims pass while human_required=true"
+                    )
+                if _is_truthy(value.get("final_acceptance_claimed")):
+                    if not _has_non_empty_key(value, FINAL_ACCEPTANCE_RECORD_KEYS):
+                        errors.append(
+                            f"SD-08: review verdict in {file_name} claims final acceptance "
+                            "without independent final acceptance record"
+                        )
+
+        for child in value.values():
+            errors.extend(_collect_review_verdict_errors(file_name, child))
+    elif isinstance(value, list):
+        for child in value:
+            errors.extend(_collect_review_verdict_errors(file_name, child))
+    return errors
+
+
+def _collect_acceptance_ids(file_name: str, value, path: str = "") -> list[tuple[str, str]]:
+    found = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = f"{path}.{key}" if path else key
+            if key == "acceptance_id" and isinstance(child, str) and child.strip():
+                found.append((child.strip(), f"{file_name}:{child_path}"))
+            found.extend(_collect_acceptance_ids(file_name, child, child_path))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            found.extend(_collect_acceptance_ids(file_name, child, f"{path}[{index}]"))
+    return found
+
+
+def _collect_acceptance_id_collision_errors(acceptance_ids: list[tuple[str, str]]) -> list[str]:
+    locations_by_id: dict[str, list[str]] = {}
+    for acceptance_id, location in acceptance_ids:
+        locations_by_id.setdefault(acceptance_id, []).append(location)
+
+    errors = []
+    for acceptance_id, locations in sorted(locations_by_id.items()):
+        if len(locations) > 1:
+            errors.append(
+                f"SD-08: acceptance_id {acceptance_id!r} is reused; "
+                f"TaskSpec path + commit hash + report path remain authoritative ({locations})"
+            )
+    return errors
+
+
 def _collect_non_authoritative_evidence_errors(file_name: str, value) -> list[str]:
     errors = []
     if not isinstance(value, (dict, list)):
@@ -529,6 +758,7 @@ def validate_evidence_pack(zip_path: str) -> dict:
         "sd04_checks": {},
         "sd05_checks": {},
         "sd07_checks": {},
+        "sd08_checks": {},
         "blocking_issues": [],
     }
     errors = []
@@ -768,6 +998,28 @@ def validate_evidence_pack(zip_path: str) -> dict:
             result["sd07_checks"]["json_files_scanned"] = sorted(paper_json_files)
             result["sd07_checks"]["real_content_authorization_errors"] = real_content_authorization_errors
             errors.extend(real_content_authorization_errors)
+
+            # === SD-08: minimal cross-module report/reviewer verdict rule center ===
+            module_report_errors = []
+            review_verdict_errors = []
+            acceptance_ids = []
+            for jf in paper_json_files:
+                try:
+                    parsed = json.loads(file_contents[jf].decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                module_report_errors.extend(_collect_module_report_errors(jf, parsed))
+                review_verdict_errors.extend(_collect_review_verdict_errors(jf, parsed))
+                acceptance_ids.extend(_collect_acceptance_ids(jf, parsed))
+
+            acceptance_id_errors = _collect_acceptance_id_collision_errors(acceptance_ids)
+            result["sd08_checks"]["json_files_scanned"] = sorted(paper_json_files)
+            result["sd08_checks"]["module_report_errors"] = module_report_errors
+            result["sd08_checks"]["review_verdict_errors"] = review_verdict_errors
+            result["sd08_checks"]["acceptance_id_errors"] = acceptance_id_errors
+            errors.extend(module_report_errors)
+            errors.extend(review_verdict_errors)
+            errors.extend(acceptance_id_errors)
 
     except zipfile.BadZipFile:
         result["result"] = "fail"

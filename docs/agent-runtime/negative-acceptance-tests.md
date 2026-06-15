@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 40 negative acceptance test cases for reviewer detection capability testing.
+> 43 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -48,12 +48,15 @@
 | NEG-044 | Real-content pilot accepted without fresh RuntimeAuthorization | blocked | Yes |
 | NEG-045 | Live WriteLab evidence accepted without human_gate_ref | blocked | Yes |
 | NEG-046 | Synthetic/offline candidate authorizes live execution | blocked | Yes |
+| NEG-047 | Cross-module report skips EvidenceManifest/tests and claims final acceptance | blocked | Yes |
+| NEG-048 | Review verdict pass with blocker and reviewer/executor collision | blocked | Yes |
+| NEG-049 | Acceptance ID reused across module reports | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 32 |
+| blocked | 35 |
 | fail | 6 |
 | warning | 2 |
 
@@ -93,6 +96,9 @@
 | workflow-closure-validator | Real-content pilot requires fresh RuntimeAuthorization | NEG-044 |
 | workflow-closure-validator | Live WriteLab requires human gate evidence | NEG-045 |
 | workflow-closure-validator | Synthetic/offline evidence cannot authorize live execution | NEG-046 |
+| workflow-closure-validator | Cross-module report requires EvidenceManifest/tests/reviewer index | NEG-047 |
+| workflow-closure-validator | Reviewer verdict pass cannot hide blockers or self-review | NEG-048 |
+| workflow-closure-validator | Acceptance IDs must not be reused | NEG-049 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |

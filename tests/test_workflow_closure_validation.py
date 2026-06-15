@@ -455,6 +455,118 @@ def test_sd07_authorized_real_content_pilot_remains_candidate_evidence():
     zp.unlink()
 
 
+def test_sd08_valid_module_report_gate_passes():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "test-frame",
+        "task_id": "test-frame-miniapp-dry-run-a1",
+        "status": "pass",
+        "changed_files": ["config/projects/time-goal-manager.yaml"],
+        "tests_run": [{"command": "python -m pytest tests/test_x.py -q", "result": "passed"}],
+        "known_gaps": ["real MiniApp E2E not run; human gate required"],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "evidence_manifest": "evidence-manifest.json",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": False,
+        "human_required": False,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/module_report.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "pass"
+    assert result["sd08_checks"]["module_report_errors"] == []
+    zp.unlink()
+
+
+def test_sd08_module_report_missing_evidence_manifest_and_tests_fails():
+    report = {
+        "schema_version": "module_report.v1",
+        "module": "dev-frame-opencode",
+        "task_id": "paper-offline-business-validation-a1",
+        "status": "pass",
+        "changed_files": ["reports/paper-business-validation.md"],
+        "tests_run": [],
+        "known_gaps": [],
+        "reviewer_index": "REVIEWER_INDEX.md",
+        "external_runtime_used": False,
+        "final_acceptance_claimed": True,
+        "human_required": False,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/module_report.json": json.dumps(report),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-08" in i for i in result["blocking_issues"])
+    assert any("EvidenceManifest" in i for i in result["blocking_issues"])
+    assert any("tests_run" in i for i in result["blocking_issues"])
+    assert any("final acceptance" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd08_review_verdict_pass_with_blockers_fails():
+    verdict = {
+        "schema_version": "review-verdict.v1",
+        "reviewer_role": "reviewer",
+        "reviewer_id": "agent-1",
+        "executor_id": "agent-1",
+        "task_id": "agent-acceptance-minimal-rule-center-a1",
+        "verdict": "pass",
+        "confidence": "high",
+        "blocking_findings": [{
+            "id": "finding-001",
+            "severity": "P1",
+            "title": "Open blocker",
+            "evidence_path": "EXECUTION_REPORT.md",
+            "required_next_action": "Fix blocker",
+        }],
+        "checked_artifacts": [{"path": "EXECUTION_REPORT.md", "status": "checked"}],
+        "tests_reviewed": [{"command": "python -m pytest tests/test.py -q", "result": "passed"}],
+        "final_acceptance_claimed": False,
+        "human_required": True,
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/review_verdict.json": json.dumps(verdict),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-08" in i for i in result["blocking_issues"])
+    assert any("reviewer_id == executor_id" in i for i in result["blocking_issues"])
+    assert any("blocking findings" in i for i in result["blocking_issues"])
+    assert any("human_required=true" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
+def test_sd08_acceptance_id_reuse_fails():
+    reports = {
+        "reports": [
+            {
+                "acceptance_id": "ACC-2026-001",
+                "task_id": "dev-frame-opencode-a1",
+                "report_path": "reports/opencode.json",
+            },
+            {
+                "acceptance_id": "ACC-2026-001",
+                "task_id": "test-frame-a1",
+                "report_path": "reports/test-frame.json",
+            },
+        ]
+    }
+    zp = make_zip(add_manifest({
+        "contracts/test.yaml": "c",
+        "reports/acceptance_ids.json": json.dumps(reports),
+    }))
+    result = validate_evidence_pack(str(zp))
+    assert result["result"] == "fail"
+    assert any("SD-08" in i for i in result["blocking_issues"])
+    assert any("acceptance_id" in i and "reused" in i for i in result["blocking_issues"])
+    zp.unlink()
+
+
 def run_all_tests():
     tests = [
         ("SD-01 summary-only fails", test_sd01_summary_only_fails),
@@ -484,6 +596,10 @@ def run_all_tests():
         ("SD-07 live WriteLab without human gate fails", test_sd07_live_writelab_without_human_gate_fails),
         ("SD-07 synthetic/offline cannot authorize live execution", test_sd07_synthetic_offline_cannot_authorize_live_execution),
         ("SD-07 authorized real content pilot remains candidate evidence", test_sd07_authorized_real_content_pilot_remains_candidate_evidence),
+        ("SD-08 valid module report gate passes", test_sd08_valid_module_report_gate_passes),
+        ("SD-08 module report missing evidence/tests fails", test_sd08_module_report_missing_evidence_manifest_and_tests_fails),
+        ("SD-08 review verdict pass with blockers fails", test_sd08_review_verdict_pass_with_blockers_fails),
+        ("SD-08 acceptance ID reuse fails", test_sd08_acceptance_id_reuse_fails),
     ]
     passed = failed = 0
     print("=" * 60)

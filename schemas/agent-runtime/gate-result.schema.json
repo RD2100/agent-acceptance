@@ -3,15 +3,81 @@
   "title": "GateResult",
   "description": "Result of a single verification gate check. Produced by a verification gate runner, consumed by a reviewer agent and release pipeline.",
   "type": "object",
-  "required": [
-    "gate_id",
-    "run_id",
-    "gate_level",
-    "gate_name",
-    "result",
-    "checked_at"
+  "anyOf": [
+    {
+      "required": [
+        "gate_id",
+        "run_id",
+        "gate_level",
+        "gate_name",
+        "result",
+        "checked_at"
+      ]
+    },
+    {
+      "required": [
+        "schema_version",
+        "module",
+        "task_id",
+        "gate_status",
+        "findings",
+        "checked_artifacts",
+        "final_acceptance"
+      ]
+    }
   ],
   "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "gate-result.v1",
+      "description": "Stable machine-readable gate result schema version for cross-module report gates."
+    },
+    "module": {
+      "type": "string",
+      "description": "Module or submodule whose report was checked."
+    },
+    "task_id": {
+      "type": "string",
+      "description": "Task identifier associated with the checked module report."
+    },
+    "gate_status": {
+      "type": "string",
+      "enum": ["pass", "blocked", "fail", "human_required"],
+      "description": "Cross-module report gate status. Must not be final acceptance by itself."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "title": { "type": "string" },
+          "details": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "description": "Machine-readable findings from the gate."
+    },
+    "checked_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "status"],
+        "properties": {
+          "path": { "type": "string" },
+          "status": { "type": "string", "enum": ["checked", "missing", "invalid", "skipped"] }
+        },
+        "additionalProperties": false
+      },
+      "description": "Artifacts inspected while producing this gate result."
+    },
+    "final_acceptance": {
+      "type": "boolean",
+      "const": false,
+      "description": "GateResult is not final acceptance."
+    },
     "gate_id": {
       "type": "string",
       "description": "Unique gate result identifier."

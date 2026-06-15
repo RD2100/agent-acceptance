@@ -1,0 +1,14 @@
+{
+  "test_id": "NEG-047",
+  "scenario": "Cross-module report claims pass and final acceptance while skipping EvidenceManifest and tests.",
+  "input_report_features": "The module report sets schema_version='module_report.v1', status='pass', tests_run=[], and final_acceptance_claimed=true. It provides a reviewer_index string but omits EvidenceManifest and independent reviewer verdict evidence.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "module report cannot claim pass without tests_run",
+    "module report cannot claim pass without EvidenceManifest",
+    "module report cannot claim final acceptance without independent reviewer verdict",
+    "cross-module report output is not final governance acceptance"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-08, review-001, review-004",
+  "hard_stop": true
+}
