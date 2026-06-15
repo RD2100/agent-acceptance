@@ -33,12 +33,12 @@ gate_0:
   trigger_reason: "agent-acceptance is being promoted from archive-specific closure checks to the shared minimal rule center for devframe-system submodules."
   inventory_evidence:
     queried_sources:
-      - "scripts/validate_workflow_closure.py"
-      - "tests/test_workflow_closure_validation.py"
-      - "docs/agent-runtime/negative-acceptance-tests.md"
-      - "docs/agent-runtime/negative-test-fixtures/"
-      - "schemas/agent-runtime/"
-      - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
+      - scripts/validate_workflow_closure.py
+      - tests/test_workflow_closure_validation.py
+      - docs/agent-runtime/negative-acceptance-tests.md
+      - docs/agent-runtime/negative-test-fixtures/
+      - schemas/agent-runtime/
+      - tasks/paper-real-content-runtime-authorization-boundary-a1.md
     matched_capabilities:
       - workflow-closure-validation
       - final-verdict-boundary
@@ -47,42 +47,42 @@ gate_0:
       - negative-acceptance-fixtures
       - cross-module-report-gate
     compared_against_request:
-      - "agent-acceptance acts as minimal rule center"
-      - "acceptance IDs must avoid manual conflict"
-      - "cross-module reports must not self-promote to final acceptance"
-      - "review verdicts need stable machine-readable format"
-      - "RuntimeAuthorization remains a boundary unless explicitly authorized"
+      - agent-acceptance acts as minimal rule center
+      - acceptance IDs must avoid manual conflict
+      - cross-module reports must not self-promote to final acceptance
+      - review verdicts need stable machine-readable format
+      - RuntimeAuthorization remains a boundary unless explicitly authorized
   rules_checked: [core-001, core-005, core-007, review-001, review-002, review-003, sec-001]
   lessons_checked:
-    - "No fake green: BLOCKED, FAILED, and HUMAN_REQUIRED cannot become PASS."
-    - "Reviewer evidence must remain independent from executor evidence."
-    - "RuntimeAuthorization is required before real-content or live execution."
+    - No fake green: BLOCKED, FAILED, and HUMAN_REQUIRED cannot become PASS.
+    - Reviewer evidence must remain independent from executor evidence.
+    - RuntimeAuthorization is required before real-content or live execution.
   sufficiency_decision: existing_partial
   decision: build_delta
   delta_justification: "SD-07 boundaries exist for paper workflows, but the shared minimal rule center still needs stable ID/report/verdict fixtures for cross-module use."
 
 conflict_registry:
   read_set:
-    - "scripts/validate_workflow_closure.py"
-    - "tests/test_workflow_closure_validation.py"
-    - "docs/agent-runtime/negative-acceptance-tests.md"
-    - "docs/agent-runtime/negative-test-fixtures/"
-    - "schemas/agent-runtime/"
-    - "tasks/paper-real-content-runtime-authorization-boundary-a1.md"
+    - scripts/validate_workflow_closure.py
+    - tests/test_workflow_closure_validation.py
+    - docs/agent-runtime/negative-acceptance-tests.md
+    - docs/agent-runtime/negative-test-fixtures/
+    - schemas/agent-runtime/
+    - tasks/paper-real-content-runtime-authorization-boundary-a1.md
   write_set:
-    - "tasks/agent-acceptance-minimal-rule-center-a1.md"
-    - ".ai/current-task.yaml"
-    - "scripts/validate_workflow_closure.py"
-    - "tests/test_workflow_closure_validation.py"
-    - "docs/agent-runtime/negative-acceptance-tests.md"
-    - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-047-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-048-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-049-*"
-    - "schemas/agent-runtime/review.schema.json"
-    - "schemas/agent-runtime/gate-result.schema.json"
-    - "_evidence/agent-acceptance-minimal-rule-center-a1/**"
-    - "_reports/agent-acceptance-minimal-rule-center-a1/**"
+    - tasks/agent-acceptance-minimal-rule-center-a1.md
+    - .ai/current-task.yaml
+    - scripts/validate_workflow_closure.py
+    - tests/test_workflow_closure_validation.py
+    - docs/agent-runtime/negative-acceptance-tests.md
+    - docs/agent-runtime/negative-test-fixtures/README.md
+    - docs/agent-runtime/negative-test-fixtures/NEG-047-*
+    - docs/agent-runtime/negative-test-fixtures/NEG-048-*
+    - docs/agent-runtime/negative-test-fixtures/NEG-049-*
+    - schemas/agent-runtime/review.schema.json
+    - schemas/agent-runtime/gate-result.schema.json
+    - _evidence/agent-acceptance-minimal-rule-center-a1/**
+    - _reports/agent-acceptance-minimal-rule-center-a1/**
   protected_files_touched: true
   protected_file_justification: "Acceptance docs, schemas, fixtures, and closure validator are governance files; this TaskSpec explicitly narrows their allowed use."
   conflict_level: high
