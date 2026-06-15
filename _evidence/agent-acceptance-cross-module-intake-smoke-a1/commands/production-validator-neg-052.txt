@@ -1,0 +1,19 @@
+# Production validator raw output for NEG-052
+# Command: C:\Users\RD\AppData\Local\Programs\Python\Python310\python.exe scripts\validate_workflow_closure.py C:\Users\RD\AppData\Local\Temp\agent_acceptance_neg_052_human_required.zip
+# Exit code: 1
+# Expected gate decision: BLOCKED (validator result fail with blocking_issues)
+
+## STDOUT
+
+WORKFLOW_CLOSURE_VALIDATION:
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-09: module report in reports/cross_module_human_required.json has non_success_state_promoted_to_pass
+
+
+## STDERR
+

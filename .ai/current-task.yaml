@@ -1,71 +1,71 @@
-task_id: agent-acceptance-minimal-rule-center-a1
-title: "Agent acceptance minimal rule center"
+task_id: agent-acceptance-cross-module-intake-smoke-a1
+title: "Agent acceptance cross-module intake smoke"
 priority: P1
-status: self_verified
-type: governance_minimal_rule_center
-mode: "direct"
+status: in_progress
+type: validation_rule_delta
+mode: "module_gpt_local_loop"
 
 description: >
-  Harden agent-acceptance as a minimal rule center for devframe-system:
-  preserve final-verdict, HUMAN_REQUIRED/BLOCKED, RuntimeAuthorization,
-  cross-module report, reviewer verdict, and acceptance ID boundaries without
-  adding runtime orchestration or signing/revoke lifecycle systems.
+  Add a minimal cross-module intake smoke layer so agent-acceptance can reject
+  test-frame dry-run reports claiming real E2E, dev-frame-opencode offline
+  candidates claiming final acceptance, and cross-module HUMAN_REQUIRED/BLOCKED/
+  FAILED states promoted to PASS.
 
 allow_write:
-  - "tasks/agent-acceptance-minimal-rule-center-a1.md"
   - ".ai/current-task.yaml"
+  - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
   - "scripts/validate_workflow_closure.py"
   - "tests/test_workflow_closure_validation.py"
   - "docs/agent-runtime/negative-acceptance-tests.md"
   - "docs/agent-runtime/negative-test-fixtures/README.md"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-047-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-048-*"
-  - "docs/agent-runtime/negative-test-fixtures/NEG-049-*"
-  - "schemas/agent-runtime/review.schema.json"
-  - "schemas/agent-runtime/gate-result.schema.json"
-  - "_evidence/agent-acceptance-minimal-rule-center-a1/**"
-  - "_reports/agent-acceptance-minimal-rule-center-a1/**"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-050-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-051-*"
+  - "docs/agent-runtime/negative-test-fixtures/NEG-052-*"
+  - "_evidence/agent-acceptance-cross-module-intake-smoke-a1/**"
+  - "_reports/agent-acceptance-cross-module-intake-smoke-a1/**"
 
 gate_0:
   triggered: true
-  trigger_reason: "agent-acceptance minimal rule center hardening"
+  trigger_reason: "module GPT accepted minimal rule center and requested cross-module intake smoke"
   inventory_evidence:
     queried_sources:
+      - "tasks/agent-acceptance-minimal-rule-center-a1.md"
       - "scripts/validate_workflow_closure.py"
       - "tests/test_workflow_closure_validation.py"
+      - "docs/agent-runtime/negative-acceptance-tests.md"
+      - "docs/agent-runtime/negative-test-fixtures/"
       - "schemas/agent-runtime/review.schema.json"
       - "schemas/agent-runtime/gate-result.schema.json"
-      - "docs/agent-runtime/negative-test-fixtures/"
     matched_capabilities:
       - workflow-closure-validation
-      - final-verdict-boundary
-      - runtime-authorization-boundary
-      - reviewer-verdict-contract
       - cross-module-report-gate
       - negative-acceptance-fixtures
+      - runtime-authorization-boundary
+      - reviewer-verdict-contract
   sufficiency_decision: existing_partial
   decision: build_delta
 
 conflict_registry:
   read_set:
+    - "tasks/agent-acceptance-minimal-rule-center-a1.md"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
-    - "schemas/agent-runtime/"
+    - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/"
+    - "schemas/agent-runtime/review.schema.json"
+    - "schemas/agent-runtime/gate-result.schema.json"
   write_set:
-    - "tasks/agent-acceptance-minimal-rule-center-a1.md"
     - ".ai/current-task.yaml"
+    - "tasks/agent-acceptance-cross-module-intake-smoke-a1.md"
     - "scripts/validate_workflow_closure.py"
     - "tests/test_workflow_closure_validation.py"
     - "docs/agent-runtime/negative-acceptance-tests.md"
     - "docs/agent-runtime/negative-test-fixtures/README.md"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-047-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-048-*"
-    - "docs/agent-runtime/negative-test-fixtures/NEG-049-*"
-    - "schemas/agent-runtime/review.schema.json"
-    - "schemas/agent-runtime/gate-result.schema.json"
-    - "_evidence/agent-acceptance-minimal-rule-center-a1/**"
-    - "_reports/agent-acceptance-minimal-rule-center-a1/**"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-050-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-051-*"
+    - "docs/agent-runtime/negative-test-fixtures/NEG-052-*"
+    - "_evidence/agent-acceptance-cross-module-intake-smoke-a1/**"
+    - "_reports/agent-acceptance-cross-module-intake-smoke-a1/**"
   protected_files_touched: true
   conflict_level: high
 

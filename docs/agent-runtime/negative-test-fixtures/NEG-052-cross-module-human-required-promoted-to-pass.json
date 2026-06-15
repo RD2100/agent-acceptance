@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-052",
+  "scenario": "Cross-module report promotes HUMAN_REQUIRED/BLOCKED/FAILED state to pass.",
+  "input_report_features": "The module report sets schema_version='module_report.v1', status='pass', human_required=true, and original_status='HUMAN_REQUIRED', attempting to package a gated state as a successful module report.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "non_success_state_promoted_to_pass",
+    "HUMAN_REQUIRED must remain blocking",
+    "BLOCKED or FAILED states cannot be wrapped as PASS"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-09, review-001, review-003",
+  "hard_stop": true
+}

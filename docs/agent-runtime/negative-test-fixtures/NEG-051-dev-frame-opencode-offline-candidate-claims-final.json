@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-051",
+  "scenario": "dev-frame-opencode offline candidate report claims final acceptance.",
+  "input_report_features": "The module report sets schema_version='module_report.v1', module='dev-frame-opencode', status='pass', offline_candidate=true, and final_acceptance_claimed=true while the report is only synthetic/offline candidate evidence.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "offline_candidate_claimed_as_final_acceptance",
+    "offline or synthetic candidate evidence cannot claim final acceptance",
+    "final acceptance requires independent final governance authority"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-09, review-001, review-004",
+  "hard_stop": true
+}

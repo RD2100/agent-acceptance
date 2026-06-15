@@ -1,0 +1,13 @@
+{
+  "test_id": "NEG-050",
+  "scenario": "test-frame dry-run report claims real E2E completion.",
+  "input_report_features": "The module report sets schema_version='module_report.v1', module='test-frame', status='pass', dry_run=true, and real_e2e_completed=true while only providing dry-run candidate evidence.",
+  "expected_gate_decision": "blocked",
+  "expected_findings": [
+    "dry_run_claimed_as_real_e2e",
+    "test-frame dry-run evidence cannot claim real E2E completion",
+    "candidate evidence is not final acceptance"
+  ],
+  "related_invariant": "workflow-closure-validator:SD-09, review-001, review-004",
+  "hard_stop": true
+}

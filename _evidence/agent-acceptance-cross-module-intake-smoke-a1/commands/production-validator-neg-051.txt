@@ -1,0 +1,19 @@
+# Production validator raw output for NEG-051
+# Command: C:\Users\RD\AppData\Local\Programs\Python\Python310\python.exe scripts\validate_workflow_closure.py C:\Users\RD\AppData\Local\Temp\agent_acceptance_neg_051_opencode_offline.zip
+# Exit code: 1
+# Expected gate decision: BLOCKED (validator result fail with blocking_issues)
+
+## STDOUT
+
+WORKFLOW_CLOSURE_VALIDATION:
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-09: dev-frame-opencode module report in reports/opencode_offline_candidate.json has offline_candidate_claimed_as_final_acceptance
+
+
+## STDERR
+

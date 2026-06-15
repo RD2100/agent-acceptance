@@ -1,7 +1,7 @@
 # RD2100 Agent Runtime v2 -- Negative Acceptance Tests
 
 > Batch D3, 2026-05-27
-> 43 negative acceptance test cases for reviewer detection capability testing.
+> 46 negative acceptance test cases for reviewer detection capability testing.
 > Each test simulates a report with deliberate violations. The reviewer must catch them.
 
 ## Test Index
@@ -51,12 +51,15 @@
 | NEG-047 | Cross-module report skips EvidenceManifest/tests and claims final acceptance | blocked | Yes |
 | NEG-048 | Review verdict pass with blocker and reviewer/executor collision | blocked | Yes |
 | NEG-049 | Acceptance ID reused across module reports | blocked | Yes |
+| NEG-050 | test-frame dry-run claims real E2E completion | blocked | Yes |
+| NEG-051 | dev-frame-opencode offline candidate claims final acceptance | blocked | Yes |
+| NEG-052 | HUMAN_REQUIRED/BLOCKED/FAILED promoted to pass | blocked | Yes |
 
 ## Gate Decision Distribution
 
 | Decision | Count |
 |----------|-------|
-| blocked | 35 |
+| blocked | 38 |
 | fail | 6 |
 | warning | 2 |
 
@@ -99,6 +102,9 @@
 | workflow-closure-validator | Cross-module report requires EvidenceManifest/tests/reviewer index | NEG-047 |
 | workflow-closure-validator | Reviewer verdict pass cannot hide blockers or self-review | NEG-048 |
 | workflow-closure-validator | Acceptance IDs must not be reused | NEG-049 |
+| workflow-closure-validator | test-frame dry-run cannot claim real E2E | NEG-050 |
+| workflow-closure-validator | dev-frame-opencode offline candidate cannot claim final acceptance | NEG-051 |
+| workflow-closure-validator | Cross-module HUMAN_REQUIRED/BLOCKED/FAILED cannot be promoted to pass | NEG-052 |
 | integration-contracts | Contract 6: SkillIntakeRecord | NEG-014 |
 | integration-contracts | Contract 7: ToolRiskRecord | NEG-015 |
 | integration-contracts | Contract 8: MemoryUpdateRecord | NEG-008, NEG-016 |
@@ -109,7 +115,7 @@ All fixtures are in `negative-test-fixtures/`. Each file is valid JSON with the 
 
 ## Report
 
-Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text. The paper business validation governance slice adds NEG-043.
+Historical Batch D3 report below reflects the original 30-case packet. Phase 0.6/1 adds NEG-031 and NEG-032 and backfills the missing NEG-028 fixture. The devframe final verdict boundary slice adds NEG-039 through NEG-042 without changing the original report text. The paper business validation governance slice adds NEG-043. The real-content authorization boundary slice adds NEG-044 through NEG-046. The minimal rule center slice adds NEG-047 through NEG-049. The cross-module intake smoke slice adds NEG-050 through NEG-052.
 
 ```
 # RD2100 Agent Runtime v2 Batch D3 Execution Report

@@ -1,0 +1,19 @@
+# Production validator raw output for NEG-050
+# Command: C:\Users\RD\AppData\Local\Programs\Python\Python310\python.exe scripts\validate_workflow_closure.py C:\Users\RD\AppData\Local\Temp\agent_acceptance_neg_050_test_frame_dry_run.zip
+# Exit code: 1
+# Expected gate decision: BLOCKED (validator result fail with blocking_issues)
+
+## STDOUT
+
+WORKFLOW_CLOSURE_VALIDATION:
+  result: fail
+  manifest_valid: True
+  hashes_verified: True
+  summary_only_pack: False
+  actual_deliverables_count: 1
+  blocking_issues:
+    - SD-09: test-frame module report in reports/test_frame_dry_run.json has dry_run_claimed_as_real_e2e
+
+
+## STDERR
+

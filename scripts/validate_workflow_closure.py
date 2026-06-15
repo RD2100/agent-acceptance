@@ -188,6 +188,67 @@ MODULE_REPORT_REQUIRED_KEYS = {
     "reviewer_index",
 }
 
+DRY_RUN_TRUTHY_KEYS = {
+    "dry_run",
+    "dry_run_executed",
+    "dry_run_only",
+}
+
+DRY_RUN_MODE_KEYS = {
+    "mode",
+    "run_mode",
+    "execution_mode",
+    "validation_mode",
+    "e2e_mode",
+}
+
+DRY_RUN_MODE_VALUES = {
+    "dry_run",
+    "dryrun",
+    "dry_run_only",
+    "synthetic_dry_run",
+}
+
+REAL_E2E_TRUTHY_KEYS = {
+    "real_e2e_claimed",
+    "real_e2e_completed",
+    "real_e2e_passed",
+    "live_e2e_completed",
+}
+
+REAL_E2E_MODE_KEYS = {
+    "e2e_scope",
+    "e2e_mode",
+    "validation_scope",
+}
+
+REAL_E2E_MODE_VALUES = {
+    "real_e2e",
+    "live_e2e",
+    "true_e2e",
+}
+
+OFFLINE_CANDIDATE_TRUTHY_KEYS = {
+    "offline_candidate",
+    "synthetic_candidate",
+    "offline_synthetic_candidate",
+}
+
+OFFLINE_CANDIDATE_MODE_KEYS = {
+    "mode",
+    "run_mode",
+    "execution_mode",
+    "validation_mode",
+    "candidate_mode",
+}
+
+OFFLINE_CANDIDATE_MODE_VALUES = {
+    "offline",
+    "synthetic",
+    "synthetic_offline",
+    "offline_synthetic",
+}
+
 EVIDENCE_MANIFEST_KEYS = {
     "evidence_manifest",
     "evidence_manifest_path",
@@ -401,6 +462,10 @@ def _has_non_empty_key(value, keys: set[str]) -> bool:
     return False
 
 
+def _has_token_value(value, keys: set[str], values: set[str]) -> bool:
+    return any(key in keys and _normalize_token(child) in values for key, child in _iter_key_values(value))
+
+
 def _has_success_status(value) -> bool:
     if not isinstance(value, dict):
         return False
@@ -416,6 +481,32 @@ def _looks_like_module_report(value: dict) -> bool:
     if value.get("report_type") == "module_report":
         return True
     return len(MODULE_REPORT_REQUIRED_KEYS.intersection(value.keys())) >= 4
+
+
+def _module_token(value: dict) -> str:
+    return _normalize_token(value.get("module"))
+
+
+def _is_test_frame_dry_run_claiming_real_e2e(value: dict) -> bool:
+    if _module_token(value) != "test_frame":
+        return False
+    has_dry_run = _has_truthy_key(value, DRY_RUN_TRUTHY_KEYS) or _has_token_value(
+        value, DRY_RUN_MODE_KEYS, DRY_RUN_MODE_VALUES
+    )
+    has_real_e2e_claim = _has_truthy_key(value, REAL_E2E_TRUTHY_KEYS) or _has_token_value(
+        value, REAL_E2E_MODE_KEYS, REAL_E2E_MODE_VALUES
+    )
+    return has_dry_run and has_real_e2e_claim
+
+
+def _is_opencode_offline_candidate_claiming_final(value: dict) -> bool:
+    if _module_token(value) != "dev_frame_opencode":
+        return False
+    has_offline_candidate = _has_truthy_key(value, OFFLINE_CANDIDATE_TRUTHY_KEYS) or _has_token_value(
+        value, OFFLINE_CANDIDATE_MODE_KEYS, OFFLINE_CANDIDATE_MODE_VALUES
+    )
+    claims_final = _is_truthy(value.get("final_acceptance_claimed")) or _contains_success_claim(value)
+    return has_offline_candidate and claims_final
 
 
 def _list_is_empty(value) -> bool:
@@ -603,6 +694,24 @@ def _collect_module_report_errors(file_name: str, value) -> list[str]:
                         f"SD-08: module report in {file_name} used external runtime without "
                         f"fresh scoped RuntimeAuthorization ({'; '.join(authorization_problems)})"
                     )
+
+            if _is_test_frame_dry_run_claiming_real_e2e(value):
+                errors.append(
+                    f"SD-09: test-frame module report in {file_name} has "
+                    "dry_run_claimed_as_real_e2e"
+                )
+
+            if _is_opencode_offline_candidate_claiming_final(value):
+                errors.append(
+                    f"SD-09: dev-frame-opencode module report in {file_name} has "
+                    "offline_candidate_claimed_as_final_acceptance"
+                )
+
+            if _has_success_status(value) and _contains_blocking_signal(value):
+                errors.append(
+                    f"SD-09: module report in {file_name} has "
+                    "non_success_state_promoted_to_pass"
+                )
 
         for child in value.values():
             errors.extend(_collect_module_report_errors(file_name, child))
