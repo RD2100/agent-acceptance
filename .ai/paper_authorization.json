@@ -1,8 +1,8 @@
 {
-  "authorized": true,
-  "token": "b3a6e9ab67b1c32ad20564088166738baa6caecf164fcd918d9133df8956df4b",
+  "authorized": false,
+  "token": "REVOKED-20261217",
   "scope": "bounded_pilot",
-  "permanent": true,
+  "permanent": false,
   "purpose": "常驻开放——论文结构诊断与修订协作",
   "created_at": "2026-06-08T07:20:22.607502+00:00",
   "restrictions": [
@@ -10,5 +10,7 @@
     "No external upload",
     "Structural diagnosis and revision strategy only",
     "No full rewrites without explicit per-section approval"
-  ]
+  ],
+  "revoked_at": "2026-12-17T19:49:06+08:00",
+  "revoked_reason": "用户 2026-12-17 确认作废：该 token 从未使用、无服务端验证。原值（含历史 commit 中的旧值）自即日起作废无效；不做 history rewrite，历史中残留的值同样无效。"
 }
