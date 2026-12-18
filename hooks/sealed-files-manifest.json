@@ -16,10 +16,6 @@
                              "path":  ".ai/policy.yaml"
                          },
                          {
-                             "sha256":  "025C2BED1508FEFFA7F62EA6C5492986C427EE8E74094B0B631E74A0E3358F5F",
-                             "path":  ".claude/skills/claude-memory-compiler/AGENTS.md"
-                         },
-                         {
                              "sha256":  "0B0659EDA9CE03B0CAFB7F91A696B59F7CA772CFFA61C233504300893FBA4121",
                              "path":  ".github/workflows/ai-guard.yml"
                          },
